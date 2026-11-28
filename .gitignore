@@ -5,3 +5,9 @@ dist
 
 # Ignore the output video from Git but not videos you import into src/.
 out
+
+# local scratch and regenerable audio
+tmp/
+__pycache__/
+*.pyc
+audio/*.wav

@@ -1,0 +1,899 @@
+{
+ "voice": "blend",
+ "blend": {
+  "am_michael": 0.55,
+  "am_fenrir": 0.3,
+  "af_heart": 0.15
+ },
+ "speed": 0.96,
+ "model": "small.en",
+ "sample_rate": 48000,
+ "duration": 62.973,
+ "speech_end": 62.54,
+ "words_per_second": 2.8,
+ "lead_silence": 0.15,
+ "gaps": {
+  "sentence": 0.22,
+  "beat": 0.35,
+  "tail": 0.3
+ },
+ "polish": "highpass=f=85,equalizer=f=220:width_type=o:width=1:g=2,acompressor=threshold=-18dB:ratio=3:attack=5:release=80,loudnorm=I=-16:TP=-1.5:LRA=11,aresample=48000:resampler=soxr",
+ "text": "In nineteen nineteen, a wall of molasses moved through Boston at fifty-six kilometres an hour.\nTwenty-one people died.\nThe North End, January.\nA steel tank held two point three million gallons.\nIts walls were half as thick as they should have been, and it had leaked since the day it was built.\nThe man in charge had no engineering training.\nOn the fourteenth, the temperature jumped twenty-two degrees.\nAt half past twelve the tank split, and the rivets flew like machine-gun fire.\nTwelve thousand tonnes of syrup, forty percent heavier than water, eight metres high, knocked out the elevated railway.\nLuckily, the company had fixed the leaks.\nUnfortunately, they had fixed them with paint.\nA tank is a ring of steel holding a column of liquid.\nCutting the wall in half doubles the stress, so it split like a sausage, never across.\nOne hundred and nineteen residents sued.\nA court investigator blamed the company, which paid six hundred and twenty-eight thousand dollars.\nThe site is a Little League field now.\nSlow as molasses, except once.",
+ "words": [
+  {
+   "word": "In",
+   "start": 0.15,
+   "end": 0.26
+  },
+  {
+   "word": "nineteen",
+   "start": 0.26,
+   "end": 0.62
+  },
+  {
+   "word": "nineteen,",
+   "start": 0.62,
+   "end": 0.98
+  },
+  {
+   "word": "a",
+   "start": 1.8,
+   "end": 1.88
+  },
+  {
+   "word": "wall",
+   "start": 1.88,
+   "end": 2.14
+  },
+  {
+   "word": "of",
+   "start": 2.14,
+   "end": 2.32
+  },
+  {
+   "word": "molasses",
+   "start": 2.32,
+   "end": 2.82
+  },
+  {
+   "word": "moved",
+   "start": 2.82,
+   "end": 3.2
+  },
+  {
+   "word": "through",
+   "start": 3.2,
+   "end": 3.54
+  },
+  {
+   "word": "Boston",
+   "start": 3.54,
+   "end": 4.0
+  },
+  {
+   "word": "at",
+   "start": 4.0,
+   "end": 4.26
+  },
+  {
+   "word": "fifty-six",
+   "start": 4.26,
+   "end": 4.74
+  },
+  {
+   "word": "kilometres",
+   "start": 4.74,
+   "end": 5.34
+  },
+  {
+   "word": "an",
+   "start": 5.34,
+   "end": 5.72
+  },
+  {
+   "word": "hour.",
+   "start": 5.72,
+   "end": 6.08
+  },
+  {
+   "word": "Twenty-one",
+   "start": 6.42,
+   "end": 6.76
+  },
+  {
+   "word": "people",
+   "start": 6.76,
+   "end": 7.14
+  },
+  {
+   "word": "died.",
+   "start": 7.14,
+   "end": 7.52
+  },
+  {
+   "word": "The",
+   "start": 7.92,
+   "end": 7.96
+  },
+  {
+   "word": "North",
+   "start": 7.96,
+   "end": 8.16
+  },
+  {
+   "word": "End,",
+   "start": 8.16,
+   "end": 8.48
+  },
+  {
+   "word": "January.",
+   "start": 8.6,
+   "end": 9.06
+  },
+  {
+   "word": "A",
+   "start": 9.46,
+   "end": 9.56
+  },
+  {
+   "word": "steel",
+   "start": 9.56,
+   "end": 9.8
+  },
+  {
+   "word": "tank",
+   "start": 9.8,
+   "end": 10.08
+  },
+  {
+   "word": "held",
+   "start": 10.08,
+   "end": 10.28
+  },
+  {
+   "word": "two",
+   "start": 10.28,
+   "end": 10.474
+  },
+  {
+   "word": "point",
+   "start": 10.474,
+   "end": 10.797
+  },
+  {
+   "word": "three",
+   "start": 10.797,
+   "end": 11.12
+  },
+  {
+   "word": "million",
+   "start": 11.12,
+   "end": 11.36
+  },
+  {
+   "word": "gallons.",
+   "start": 11.36,
+   "end": 11.84
+  },
+  {
+   "word": "Its",
+   "start": 12.42,
+   "end": 12.54
+  },
+  {
+   "word": "walls",
+   "start": 12.54,
+   "end": 12.94
+  },
+  {
+   "word": "were",
+   "start": 12.94,
+   "end": 13.22
+  },
+  {
+   "word": "half",
+   "start": 13.22,
+   "end": 13.5
+  },
+  {
+   "word": "as",
+   "start": 13.5,
+   "end": 13.7
+  },
+  {
+   "word": "thick",
+   "start": 13.7,
+   "end": 13.98
+  },
+  {
+   "word": "as",
+   "start": 13.98,
+   "end": 14.2
+  },
+  {
+   "word": "they",
+   "start": 14.2,
+   "end": 14.38
+  },
+  {
+   "word": "should",
+   "start": 14.38,
+   "end": 14.54
+  },
+  {
+   "word": "have",
+   "start": 14.54,
+   "end": 14.66
+  },
+  {
+   "word": "been,",
+   "start": 14.66,
+   "end": 14.94
+  },
+  {
+   "word": "and",
+   "start": 15.36,
+   "end": 15.52
+  },
+  {
+   "word": "it",
+   "start": 15.52,
+   "end": 15.62
+  },
+  {
+   "word": "had",
+   "start": 15.62,
+   "end": 15.72
+  },
+  {
+   "word": "leaked",
+   "start": 15.72,
+   "end": 15.98
+  },
+  {
+   "word": "since",
+   "start": 15.98,
+   "end": 16.28
+  },
+  {
+   "word": "the",
+   "start": 16.28,
+   "end": 16.5
+  },
+  {
+   "word": "day",
+   "start": 16.5,
+   "end": 16.66
+  },
+  {
+   "word": "it",
+   "start": 16.66,
+   "end": 16.82
+  },
+  {
+   "word": "was",
+   "start": 16.82,
+   "end": 16.94
+  },
+  {
+   "word": "built.",
+   "start": 16.94,
+   "end": 17.28
+  },
+  {
+   "word": "The",
+   "start": 17.62,
+   "end": 17.7
+  },
+  {
+   "word": "man",
+   "start": 17.7,
+   "end": 17.9
+  },
+  {
+   "word": "in",
+   "start": 17.9,
+   "end": 18.08
+  },
+  {
+   "word": "charge",
+   "start": 18.08,
+   "end": 18.44
+  },
+  {
+   "word": "had",
+   "start": 18.44,
+   "end": 18.8
+  },
+  {
+   "word": "no",
+   "start": 18.8,
+   "end": 19.08
+  },
+  {
+   "word": "engineering",
+   "start": 19.08,
+   "end": 19.56
+  },
+  {
+   "word": "training.",
+   "start": 19.56,
+   "end": 20.1
+  },
+  {
+   "word": "On",
+   "start": 20.4,
+   "end": 20.5
+  },
+  {
+   "word": "the",
+   "start": 20.5,
+   "end": 20.64
+  },
+  {
+   "word": "fourteenth,",
+   "start": 20.64,
+   "end": 21.26
+  },
+  {
+   "word": "the",
+   "start": 21.44,
+   "end": 21.52
+  },
+  {
+   "word": "temperature",
+   "start": 21.52,
+   "end": 21.82
+  },
+  {
+   "word": "jumped",
+   "start": 21.82,
+   "end": 22.24
+  },
+  {
+   "word": "twenty-two",
+   "start": 22.24,
+   "end": 22.84
+  },
+  {
+   "word": "degrees.",
+   "start": 22.84,
+   "end": 23.22
+  },
+  {
+   "word": "At",
+   "start": 23.7,
+   "end": 23.84
+  },
+  {
+   "word": "half",
+   "start": 23.84,
+   "end": 24.1
+  },
+  {
+   "word": "past",
+   "start": 24.1,
+   "end": 24.32
+  },
+  {
+   "word": "twelve",
+   "start": 24.32,
+   "end": 24.68
+  },
+  {
+   "word": "the",
+   "start": 24.68,
+   "end": 24.94
+  },
+  {
+   "word": "tank",
+   "start": 24.94,
+   "end": 25.14
+  },
+  {
+   "word": "split,",
+   "start": 25.14,
+   "end": 25.5
+  },
+  {
+   "word": "and",
+   "start": 25.5,
+   "end": 26.02
+  },
+  {
+   "word": "the",
+   "start": 26.02,
+   "end": 26.14
+  },
+  {
+   "word": "rivets",
+   "start": 26.14,
+   "end": 26.52
+  },
+  {
+   "word": "flew",
+   "start": 26.52,
+   "end": 26.82
+  },
+  {
+   "word": "like",
+   "start": 26.82,
+   "end": 27.12
+  },
+  {
+   "word": "machine-gun",
+   "start": 27.12,
+   "end": 27.8
+  },
+  {
+   "word": "fire.",
+   "start": 27.8,
+   "end": 28.3
+  },
+  {
+   "word": "Twelve",
+   "start": 28.82,
+   "end": 29.066
+  },
+  {
+   "word": "thousand",
+   "start": 29.066,
+   "end": 29.394
+  },
+  {
+   "word": "tonnes",
+   "start": 29.394,
+   "end": 29.64
+  },
+  {
+   "word": "of",
+   "start": 29.64,
+   "end": 29.94
+  },
+  {
+   "word": "syrup,",
+   "start": 29.94,
+   "end": 30.3
+  },
+  {
+   "word": "forty",
+   "start": 30.82,
+   "end": 31.087
+  },
+  {
+   "word": "percent",
+   "start": 31.087,
+   "end": 31.46
+  },
+  {
+   "word": "heavier",
+   "start": 31.46,
+   "end": 31.88
+  },
+  {
+   "word": "than",
+   "start": 31.88,
+   "end": 32.1
+  },
+  {
+   "word": "water,",
+   "start": 32.1,
+   "end": 32.6
+  },
+  {
+   "word": "eight",
+   "start": 32.86,
+   "end": 33.078
+  },
+  {
+   "word": "metres",
+   "start": 33.078,
+   "end": 33.34
+  },
+  {
+   "word": "high,",
+   "start": 33.34,
+   "end": 33.8
+  },
+  {
+   "word": "knocked",
+   "start": 34.16,
+   "end": 34.4
+  },
+  {
+   "word": "out",
+   "start": 34.4,
+   "end": 34.68
+  },
+  {
+   "word": "the",
+   "start": 34.68,
+   "end": 34.82
+  },
+  {
+   "word": "elevated",
+   "start": 34.82,
+   "end": 35.28
+  },
+  {
+   "word": "railway.",
+   "start": 35.28,
+   "end": 35.82
+  },
+  {
+   "word": "Luckily,",
+   "start": 36.36,
+   "end": 36.62
+  },
+  {
+   "word": "the",
+   "start": 36.86,
+   "end": 36.96
+  },
+  {
+   "word": "company",
+   "start": 36.96,
+   "end": 37.18
+  },
+  {
+   "word": "had",
+   "start": 37.18,
+   "end": 37.46
+  },
+  {
+   "word": "fixed",
+   "start": 37.46,
+   "end": 37.68
+  },
+  {
+   "word": "the",
+   "start": 37.68,
+   "end": 37.9
+  },
+  {
+   "word": "leaks.",
+   "start": 37.9,
+   "end": 38.16
+  },
+  {
+   "word": "Unfortunately,",
+   "start": 38.72,
+   "end": 39.2
+  },
+  {
+   "word": "they",
+   "start": 39.66,
+   "end": 39.8
+  },
+  {
+   "word": "had",
+   "start": 39.8,
+   "end": 39.96
+  },
+  {
+   "word": "fixed",
+   "start": 39.96,
+   "end": 40.18
+  },
+  {
+   "word": "them",
+   "start": 40.18,
+   "end": 40.4
+  },
+  {
+   "word": "with",
+   "start": 40.4,
+   "end": 40.54
+  },
+  {
+   "word": "paint.",
+   "start": 40.54,
+   "end": 40.9
+  },
+  {
+   "word": "A",
+   "start": 41.3,
+   "end": 41.34
+  },
+  {
+   "word": "tank",
+   "start": 41.34,
+   "end": 41.58
+  },
+  {
+   "word": "is",
+   "start": 41.58,
+   "end": 41.78
+  },
+  {
+   "word": "a",
+   "start": 41.78,
+   "end": 41.94
+  },
+  {
+   "word": "ring",
+   "start": 41.94,
+   "end": 42.12
+  },
+  {
+   "word": "of",
+   "start": 42.12,
+   "end": 42.28
+  },
+  {
+   "word": "steel",
+   "start": 42.28,
+   "end": 42.7
+  },
+  {
+   "word": "holding",
+   "start": 42.7,
+   "end": 43.22
+  },
+  {
+   "word": "a",
+   "start": 43.22,
+   "end": 43.5
+  },
+  {
+   "word": "column",
+   "start": 43.5,
+   "end": 43.78
+  },
+  {
+   "word": "of",
+   "start": 43.78,
+   "end": 44.0
+  },
+  {
+   "word": "liquid.",
+   "start": 44.0,
+   "end": 44.36
+  },
+  {
+   "word": "Cutting",
+   "start": 44.86,
+   "end": 45.0
+  },
+  {
+   "word": "the",
+   "start": 45.0,
+   "end": 45.2
+  },
+  {
+   "word": "wall",
+   "start": 45.2,
+   "end": 45.44
+  },
+  {
+   "word": "in",
+   "start": 45.44,
+   "end": 45.62
+  },
+  {
+   "word": "half",
+   "start": 45.62,
+   "end": 45.88
+  },
+  {
+   "word": "doubles",
+   "start": 45.88,
+   "end": 46.24
+  },
+  {
+   "word": "the",
+   "start": 46.24,
+   "end": 46.48
+  },
+  {
+   "word": "stress,",
+   "start": 46.48,
+   "end": 46.88
+  },
+  {
+   "word": "so",
+   "start": 47.26,
+   "end": 47.52
+  },
+  {
+   "word": "it",
+   "start": 47.52,
+   "end": 47.64
+  },
+  {
+   "word": "split",
+   "start": 47.64,
+   "end": 47.94
+  },
+  {
+   "word": "like",
+   "start": 47.94,
+   "end": 48.18
+  },
+  {
+   "word": "a",
+   "start": 48.18,
+   "end": 48.32
+  },
+  {
+   "word": "sausage,",
+   "start": 48.32,
+   "end": 48.78
+  },
+  {
+   "word": "never",
+   "start": 48.78,
+   "end": 49.24
+  },
+  {
+   "word": "across.",
+   "start": 49.24,
+   "end": 49.74
+  },
+  {
+   "word": "One",
+   "start": 49.74,
+   "end": 49.886
+  },
+  {
+   "word": "hundred",
+   "start": 49.886,
+   "end": 50.226
+  },
+  {
+   "word": "and",
+   "start": 50.226,
+   "end": 50.371
+  },
+  {
+   "word": "nineteen",
+   "start": 50.371,
+   "end": 50.76
+  },
+  {
+   "word": "residents",
+   "start": 50.76,
+   "end": 51.88
+  },
+  {
+   "word": "sued.",
+   "start": 51.88,
+   "end": 52.3
+  },
+  {
+   "word": "A",
+   "start": 52.62,
+   "end": 52.7
+  },
+  {
+   "word": "court",
+   "start": 52.7,
+   "end": 52.96
+  },
+  {
+   "word": "investigator",
+   "start": 52.96,
+   "end": 53.66
+  },
+  {
+   "word": "blamed",
+   "start": 53.66,
+   "end": 54.08
+  },
+  {
+   "word": "the",
+   "start": 54.08,
+   "end": 54.3
+  },
+  {
+   "word": "company,",
+   "start": 54.3,
+   "end": 54.68
+  },
+  {
+   "word": "which",
+   "start": 55.12,
+   "end": 55.32
+  },
+  {
+   "word": "paid",
+   "start": 55.32,
+   "end": 55.66
+  },
+  {
+   "word": "six",
+   "start": 55.66,
+   "end": 55.829
+  },
+  {
+   "word": "hundred",
+   "start": 55.829,
+   "end": 56.224
+  },
+  {
+   "word": "and",
+   "start": 56.224,
+   "end": 56.393
+  },
+  {
+   "word": "twenty-eight",
+   "start": 56.393,
+   "end": 57.014
+  },
+  {
+   "word": "thousand",
+   "start": 57.014,
+   "end": 57.465
+  },
+  {
+   "word": "dollars.",
+   "start": 57.465,
+   "end": 57.86
+  },
+  {
+   "word": "The",
+   "start": 58.48,
+   "end": 58.66
+  },
+  {
+   "word": "site",
+   "start": 58.66,
+   "end": 58.92
+  },
+  {
+   "word": "is",
+   "start": 58.92,
+   "end": 59.2
+  },
+  {
+   "word": "a",
+   "start": 59.2,
+   "end": 59.32
+  },
+  {
+   "word": "Little",
+   "start": 59.32,
+   "end": 59.44
+  },
+  {
+   "word": "League",
+   "start": 59.44,
+   "end": 59.74
+  },
+  {
+   "word": "field",
+   "start": 59.74,
+   "end": 60.08
+  },
+  {
+   "word": "now.",
+   "start": 60.08,
+   "end": 60.46
+  },
+  {
+   "word": "Slow",
+   "start": 60.88,
+   "end": 61.1
+  },
+  {
+   "word": "as",
+   "start": 61.1,
+   "end": 61.28
+  },
+  {
+   "word": "molasses,",
+   "start": 61.28,
+   "end": 61.78
+  },
+  {
+   "word": "except",
+   "start": 61.78,
+   "end": 62.18
+  },
+  {
+   "word": "once.",
+   "start": 62.18,
+   "end": 62.54
+  }
+ ]
+}
