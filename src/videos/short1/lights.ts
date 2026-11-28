@@ -12,7 +12,7 @@ export type LightPreset = {
   sunCol: string; sunI: number; sky: string; ground: string; hemiI: number;         // three lights (unpatched mats only)
   bias: number; normalBias: number;
 };
-export const LIGHTS: Record<"day" | "golden", LightPreset> = {
+export const LIGHTS: Record<"day" | "golden" | "interior", LightPreset> = {
   day: {
     az: 75, el: 48,
     lit: [1.58, 1.5, 1.33], shade: [0.3, 0.29, 0.36], lift: [0.05, 0.06, 0.11], lambert: 0.35, sideK: 0.84, term: 0.2,
@@ -31,6 +31,15 @@ export const LIGHTS: Record<"day" | "golden", LightPreset> = {
     sunCol: "#ffab5e", sunI: 5.5, sky: "#d8b0b8", ground: "#8a6a60", hemiI: 0.5,
     bias: -0.0006, normalBias: 0.03,
   },
+  interior: {
+    az: 38, el: 34,
+    lit: [1.62, 1.5, 1.28], shade: [0.56, 0.5, 0.52], lift: [0.08, 0.07, 0.1], lambert: 0.3, sideK: 0.92, term: 0.34,
+    charTint: [1.0, 0.95, 0.87], charShade: 0.9, charGrad: 0.07, bodyGrad: 0.2, sideTint: [0.9, 0.88, 0.94],
+    blob: [0.48, 0.44, 0.5], actorShadow: true,
+    top: "#2b2333", hor: "#6d4b3a", skyCurve: [0.0, 0.4, 0.6], fog: "#4a3630", fogNear: 7, fogFar: 70, sunDisc: "#000000",
+    sunCol: "#ffd9a8", sunI: 2.2, sky: "#e8d0b0", ground: "#6a4a38", hemiI: 1.0,
+    bias: -0.0004, normalBias: 0.02,
+  },
 };
 
 /** world-only look per light (sky stops by elevation in degrees, river colours, cloud palette). All colours are
@@ -42,7 +51,7 @@ export type WorldLook = {
   sat: number;                                                // shade.ts uSat: world albedo saturation (1 = as painted)
   cloud: { lit: string; mid: string; shade: string };
 };
-export const LOOK: Record<"day" | "golden", WorldLook> = {
+export const LOOK: Record<"day" | "golden" | "interior", WorldLook> = {
   day: {
     // depth.md 2.2: horizon #9fb6e6 just above the skyline, upper sky #5e93d9 at ~20 deg (grade: frame top #5997e2)
     sky: { c: ["#b8d0ec", "#9cbfea", "#6a9fe0", "#4f8cdb", "#3373cc"], e: [0, 3, 8, 16, 40] },
@@ -59,5 +68,12 @@ export const LOOK: Record<"day" | "golden", WorldLook> = {
     cloud: { lit: "#ffd2a8", mid: "#f2a08f", shade: "#a98fc4" },
     bounce: [0.04, 0.02, 0.0],
     sat: 1.1,
+  },
+  interior: {
+    sky: { c: ["#6d4b3a", "#5a4038", "#463238", "#332634", "#241c2a"], e: [0, 4, 10, 20, 40] },
+    water: { near: "#2a3a52", mid: "#2a3a52", far: "#2a3a52", crest: "#6a7a92", trough: "#1a2636", glint: "#ffffff", shade: [0.5, 0.5, 0.62] },
+    cloud: { lit: "#f0e0cc", mid: "#d8c4b0", shade: "#a89088" },
+    bounce: [0.06, 0.03, 0.0],
+    sat: 1.04,
   },
 };

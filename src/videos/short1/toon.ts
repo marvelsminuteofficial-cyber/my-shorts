@@ -424,7 +424,7 @@ const hatOn = (p: Pen, o: Outfit, hp: P2[], H: Blob, cx: number, hc: number, lig
 // ---------------- bodies ----------------
 export type Arms = [P2[], P2[]];
 /** held prop; for the hammer the number is the strike 0 (raised) .. 1 (struck) */
-export type Prop = null | "icecream" | "shako" | ["hammer", number];
+export type Prop = null | "icecream" | "shako" | "brush" | "bat" | ["hammer", number];
 
 const BUILD: Record<Build, { a: number; torso: number; legs: number; tw: number }> = {
   adult: { a: 118, torso: 1.1, legs: 1.4, tw: 0.8 },
@@ -523,6 +523,12 @@ export const bodyFront = (p: Pen, o: Outfit, opts: FrontOpts) => {
     } else if (prop === "icecream") {
       const S = sh(1);
       arms.push({ pts: [S, [tcx + 1.05 * T.a + 4 * u, S[1] + 0.45 * HH], [tcx + 0.5 * T.a, S[1] + 0.4 * HH]], front: true });
+    } else if (prop === "brush") {
+      const S = sh(1);
+      arms.push({ pts: [S, [tcx + 1.1 * T.a + 8 * u, S[1] - 0.1 * HH], [tcx + 1.24 * T.a + 18 * u, S[1] - 0.44 * HH]], front: true });
+    } else if (prop === "bat") {
+      const S = sh(1);
+      arms.push({ pts: [S, [tcx + 1.08 * T.a + 8 * u, S[1] - 0.02 * HH], [tcx + 1.26 * T.a + 16 * u, S[1] - 0.3 * HH]], front: true });
     } else if (Array.isArray(prop)) {
       const S = sh(1), k = clamp(prop[1], 0, 1);
       const E = lerp2([tcx + 1.1 * T.a + 10 * u, S[1] - 0.15 * HH], [tcx + 1.2 * T.a + 10 * u, S[1] + 0.3 * HH], k);
@@ -576,6 +582,14 @@ export const bodyFront = (p: Pen, o: Outfit, opts: FrontOpts) => {
     if (prop === "icecream") {
       p.poly([[hx - 8 * u, hy - 12 * u], [hx + 8 * u, hy - 12 * u], [hx, hy + 7 * u]], "#e0a35a", 1.8 * u);
       p.ell(hx, hy - 19 * u, 11 * u, 10 * u, "#f7c6d9", 2.2 * u);
+      p.dot(hx, hy, 5.5 * u);
+    } else if (prop === "brush") {
+      p.band([[hx, hy + 10 * u], [hx + 3 * u, hy - 34 * u]], "#8a5a34", 5 * u, 1.5 * u, "round");
+      p.poly([[hx - 7 * u, hy - 36 * u], [hx + 11 * u, hy - 42 * u], [hx + 18 * u, hy - 30 * u], [hx, hy - 24 * u]], "#d8c79a", 2.2 * u);
+      p.dot(hx, hy, 5.5 * u);
+    } else if (prop === "bat") {
+      p.band([[hx, hy + 12 * u], [hx + 8 * u, hy - 78 * u]], "#c89a5a", 8 * u, 1.6 * u, "round");
+      p.ell(hx + 8 * u, hy - 78 * u, 5 * u, 5 * u, "#b8863f", 1.6 * u);
       p.dot(hx, hy, 5.5 * u);
     } else if (Array.isArray(prop)) {
       const ang = rad(-70 + 105 * clamp(prop[1], 0, 1));
