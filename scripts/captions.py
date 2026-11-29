@@ -38,8 +38,8 @@ def groups(words):
 
 
 def ts(t):
-    cs = max(0, round(t * 100))
-    return f"{cs // 3600000}:{(cs // 60000) % 60:02d}:{(cs // 1000) % 60:02d}.{cs % 1000:02d}"
+    ms = max(0, round(t * 1000))  # ASS is H:MM:SS.cc; work in milliseconds
+    return f"{ms // 3600000}:{(ms // 60000) % 60:02d}:{(ms // 1000) % 60:02d}.{(ms % 1000) // 10:02d}"
 
 
 def main():

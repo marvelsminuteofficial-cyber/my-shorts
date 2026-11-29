@@ -35,15 +35,17 @@ later under `src/videos/<name>/`). They override habits from the `cartoon-3d-sho
 
 ## 2. Fixed look and pipeline settings — do not change without asking
 
-- `EffectComposer multisampling={0}` in `src/videos/<name>/Bridge.tsx`. No MSAA.
-- `lensblur.ts` stays **disabled** (nothing imports it). Depth comes from `THREE.Fog` in `world.ts` plus the
-  painted depth cues. Do not re-add the lens pre/main passes or the grain effect.
+- `EffectComposer multisampling={0}` in the short's composer file (`Bridge.tsx` / `Molasses.tsx`). No MSAA.
+- `lensblur.ts` stays **disabled** (nothing imports it). Depth comes from `THREE.Fog` in the world file
+  (`world.ts` / `mworld.ts`) plus the painted depth cues. Do not re-add the lens pre/main passes or the grain
+  effect.
 - Composition is **1080x1920 at 30 fps** (final export is upscaled to 2K with `--scale 1.3333`).
-- All props are **procedural three.js geometry** in `build.ts` (`PROC` / `VEG` / `bannerProp`).
+- All props are **procedural three.js geometry** in the build file (`build.ts` for the bridge short,
+  `mworld.ts` for Short1; `PROC` / `VEG` / `bannerProp`).
   `public/` stays empty of heavy assets: no GLB/GLTF/FBX/OBJ kits, no texture atlases, no reference frames.
   Small data files are fine.
 - `loadKit()` returns an empty kit on purpose — keep it that way instead of re-adding GLTF loading.
-- Keep `FrameTick` in `Bridge.tsx`: without it the `@react-three/postprocessing` composer misses its first
+- Keep `FrameTick` in the composer file: without it the `@react-three/postprocessing` composer misses its first
   frame and every fresh render comes out blank.
 
 ## 3. Voice is always the channel narrator (Kokoro-82M blend + faster-whisper)
