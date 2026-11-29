@@ -86,6 +86,9 @@ const Inner: React.FC<{ id: number; kit: Kit }> = ({ id, kit }) => {
 
 /** test stills only: inputProps `{ post: { dpr: 0.5 } }` forces the WebGL buffer size */
 const dprOverride = () => (getInputProps() as { post?: { dpr?: number } }).post?.dpr;
+/** slice renders (the fix range 590-1715): the composition is 1126 frames and the world is posed at
+ *  frame + offset, so a cloud render of `Short1Fix` is exactly frames 590-1715 of the full short. */
+const frameOffset = () => (getInputProps() as { offset?: number }).offset ?? 0;
 const ShotView: React.FC<{ id: number; kit: Kit; alpha: number }> = ({ id, kit, alpha }) => (
   <AbsoluteFill style={{ opacity: alpha }}>
     <ThreeCanvas width={1080} height={1920} {...(dprOverride() ? { dpr: dprOverride() } : {})} shadows gl={{ antialias: false, stencil: false, powerPreference: "high-performance", toneMappingExposure: 1.0 }}
@@ -96,7 +99,7 @@ const ShotView: React.FC<{ id: number; kit: Kit; alpha: number }> = ({ id, kit, 
 );
 
 export const MolassesShort: React.FC = () => {
-  const f = useCurrentFrame();
+  const f = useCurrentFrame() + frameOffset();
   const kit = useKit();
   if (!kit) return null;
   return (

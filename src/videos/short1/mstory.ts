@@ -51,8 +51,11 @@ export const SHOTS: ShotDef[] = [
   { id: 7, a: 612, b: 711, set: "street", light: "day", era: "1919", flood: false },
   { id: 8, a: 711, b: 864, set: "street", light: "day", era: "1919", flood: false },
   { id: 9, a: 864, b: 1090, set: "street", light: "day", era: "1919", flood: true },
-  { id: 10, a: 1090, b: 1161, set: "street", light: "day", era: "1919", flood: false, paint: true },
-  { id: 11, a: 1161, b: 1239, set: "street", light: "day", era: "1919", flood: false, paint: true },
+  // shots 10-11 are the paint flashback ("Luckily the company had fixed the leaks ... with paint"), so they run
+  // their own story clock held BEFORE the split: without tau the tank still showed the 7 m x 15 m open-crack card
+  // and both shots rendered as a black wall (fix 2, frames 1080-1470).
+  { id: 10, a: 1090, b: 1161, set: "street", light: "day", era: "1919", flood: false, paint: true, tau: (t) => 20.0 + (t - 1090 / FPS) * 0.5 },
+  { id: 11, a: 1161, b: 1239, set: "street", light: "day", era: "1919", flood: false, paint: true, tau: (t) => 20.0 + (t - 1090 / FPS) * 0.5 },
   { id: 12, a: 1239, b: 1345, set: "room", light: "interior", era: "1919", flood: false },
   { id: 13, a: 1345, b: 1492, set: "kitchen", light: "interior", era: "1919", flood: false },
   { id: 14, a: 1492, b: 1578, set: "room", light: "interior", era: "1919", flood: false },
@@ -122,8 +125,10 @@ const S5c = (f: number) => dolly([-6, 1.4, -12.4], [-3.5, 1.6, -16.2], pushK(f, 
 // shot 6: the man in charge, at his desk
 const S6a = (f: number) => dolly([0, 1.55, -4.2], [0, 1.35, 2.0], pushK(f, 528, 0.0012), { fov: 40 });
 const S6b = (f: number) => dolly([0.9, 1.5, 0.2], [0.2, 1.5, 2.2], pushK(f, 566, 0.0018), { fov: 36 });
-// shot 7: the thaw: icicles, steam, a kid in shirtsleeves, the seam ticking
-const S7a = (f: number) => dolly([10, 2.2, 7], [4, 4.5, 14], pushK(f, 612, 0.0014), { fov: 42 });
+// shot 7: the thaw: icicles, steam, a kid in shirtsleeves, the seam ticking.
+// S7a used to sit 4 m off the tenement facade and filled the frame with flat brick; it now pulls well back into
+// the street so the frame carries the sunlit sky and the steel tank behind it (fix 1, frames 590-655).
+const S7a = (f: number) => dolly([19, 3.1, 12], [-6, 7.2, -21], pushK(f, 612, 0.0014), { fov: 48 });
 const S7b = (f: number) => dolly([18, 2.0, 6], [-4, 3.0, -16], pushK(f, 652, 0.0016), { fov: 44 });
 const S7c = (f: number) => dolly([2, 1.6, -9], [-4, 4, -16.3], pushK(f, 684, 0.0018), { fov: 38 });
 // shot 8: the seam bulges, tears, rivets fire, the wall opens
@@ -135,25 +140,29 @@ const S9a = (f: number) => dolly([56, 2.8, 1], [18, 5, 7], pushK(f, 864, 0.0012)
 const S9b = (f: number) => dolly([74, 3.4, 2], [34, 5.5, 8], pushK(f, 930, 0.0012), { fov: 44 });
 const S9c = (f: number) => dolly([86, 4.0, 3], [44, 6.5, 9.6], pushK(f, 1000, 0.0014), { fov: 40 });
 const S9d = (f: number) => dolly([96, 4.6, 3], [50, 6, 9.6], pushK(f, 1040, 0.0012), { fov: 44 });
-// shot 10: flashback, the painter covering the leaks
-const S10a = (f: number) => dolly([-1, 2.6, -12.8], [-3.5, 3.4, -16.2], pushK(f, 1090, 0.0012), { fov: 40 });
-const S10b = (f: number) => dolly([-4, 1.9, -13.5], [-3.2, 2.4, -16.2], pushK(f, 1128, 0.0016), { fov: 36 });
-// shot 11: the fresh paint bleeds
-const S11a = (f: number) => dolly([-3.0, 2.0, -14.0], [-3.2, 2.0, -16.2], pushK(f, 1161, 0.0014), { fov: 34 });
-const S11b = (f: number) => dolly([-1.5, 2.6, -13.2], [-3.4, 3.0, -16.2], pushK(f, 1200, 0.0018), { fov: 38 });
-// shot 12: the desk model: a ring of steel holding a column of liquid
-const S12a = (f: number) => dolly([0, 1.35, -0.6], [0, 1.2, 1.6], pushK(f, 1239, 0.0012), { fov: 36 });
-const S12b = (f: number) => dolly([0.8, 1.25, 0.1], [0, 1.15, 1.7], pushK(f, 1290, 0.0016), { fov: 32 });
-// shot 13: the sausage
-const S13a = (f: number) => dolly([0, 1.5, -0.8], [0, 0.85, 1.4], pushK(f, 1345, 0.001), { fov: 40 });
-const S13b = (f: number) => dolly([0.5, 1.35, 0.2], [0, 0.9, 1.3], pushK(f, 1420, 0.0016), { fov: 34 });
-// shot 14: the residents in court
-const S14a = (f: number) => dolly([0, 1.6, 0.2], [0, 1.35, 4.6], pushK(f, 1492, 0.0012), { fov: 42 });
-const S14b = (f: number) => dolly([1.4, 1.5, 1.0], [0.3, 1.3, 4.8], pushK(f, 1550, 0.0016), { fov: 36 });
+// shot 10: flashback, the painter covering the leaks. Pulled well outside the tank (the old lenses sat 2-3 m off
+// the wall): a 3/4 wide of the whole painted tank with the scaffold at its base, then a mid on the painted plates.
+const S10a = (f: number) => dolly([22, 3.2, 4], [-4, 6.5, -19], pushK(f, 1090, 0.0012), { fov: 50 });
+const S10b = (f: number) => dolly([12, 2.6, -6.5], [-2, 3.2, -16], pushK(f, 1128, 0.0016), { fov: 42 });
+// shot 11: the fresh paint bleeds. Still well outside the tank, close enough that the repainted patches and the
+// brown streaks running down the plates read clearly.
+const S11a = (f: number) => dolly([8, 2.2, -8], [-2.5, 2.6, -15.8], pushK(f, 1161, 0.0014), { fov: 40 });
+const S11b = (f: number) => dolly([4.5, 2.4, -9.5], [-2.8, 2.4, -15.9], pushK(f, 1200, 0.0018), { fov: 36 });
+// shot 12: the desk model: a ring of steel holding a column of liquid (pulled back so the whole ring reads)
+const S12a = (f: number) => dolly([0, 1.75, -1.9], [0, 1.0, 2.0], pushK(f, 1239, 0.0012), { fov: 40 });
+const S12b = (f: number) => dolly([1.3, 1.65, -0.9], [0, 0.98, 2.0], pushK(f, 1290, 0.0016), { fov: 38 });
+// shot 13: the sausage. Pulled back and swung to a 3/4 from the front-left, above the pan, so the sausage splits
+// lengthwise ON SCREEN (the halves part along +z, which only reads from the side, never down the barrel).
+const S13a = (f: number) => dolly([-3.0, 2.3, -0.8], [0, 1.0, 1.35], pushK(f, 1345, 0.001), { fov: 44 });
+const S13b = (f: number) => dolly([-3.4, 2.0, 0.2], [0, 0.95, 1.35], pushK(f, 1420, 0.0016), { fov: 42 });
+// shot 14: the residents in court. The bench top (1.22 m) sat exactly on the old 1.5 m lenses and cut every face
+// off at the eyes; the lenses now ride at ~2.5 m and look at the row's upper bodies (fix 3, frames 1500-1715).
+const S14a = (f: number) => dolly([0, 2.55, -0.6], [0, 1.35, 4.6], pushK(f, 1492, 0.0012), { fov: 44 });
+const S14b = (f: number) => dolly([0.9, 2.45, 0.4], [0, 1.3, 4.8], pushK(f, 1550, 0.0016), { fov: 42 });
 // shot 15: the investigator, the stamp, the cheque
-const S15a = (f: number) => dolly([0, 1.55, -0.2], [0, 1.3, 4.2], pushK(f, 1578, 0.0012), { fov: 42 });
-const S15b = (f: number) => dolly([0.9, 1.5, 1.4], [0.1, 1.3, 4.3], pushK(f, 1660, 0.0018), { fov: 36 });
-const S15c = (f: number) => dolly([-1.2, 1.5, 1.2], [0.5, 1.25, 4.0], pushK(f, 1700, 0.0016), { fov: 36 });
+const S15a = (f: number) => dolly([0, 2.6, -0.7], [0, 1.3, 4.2], pushK(f, 1578, 0.0012), { fov: 44 });
+const S15b = (f: number) => dolly([1.0, 2.5, 0.3], [0.1, 1.3, 4.3], pushK(f, 1660, 0.0018), { fov: 42 });
+const S15c = (f: number) => dolly([-1.1, 2.5, 0.4], [0.4, 1.25, 4.0], pushK(f, 1700, 0.0016), { fov: 42 });
 // shot 16: the park now, then the grass and the ball
 const S16a = (f: number) => dolly([9, 2.2, -13], [-2, 1.1, -25], pushK(f, 1754, 0.0012), { fov: 46 });
 const S16b = (f: number) => dolly([2, 0.7, -8], [-2, 0.4, -14], pushK(f, 1826, 0.001), { fov: 34 });

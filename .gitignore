@@ -11,3 +11,6 @@ tmp/
 __pycache__/
 *.pyc
 audio/*.wav
+
+# local final renders (cloud video + mux + captions stay out of the repo)
+final_*.mp4

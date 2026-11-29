@@ -16,6 +16,17 @@ export const RemotionRoot: React.FC = () => {
         width={1080}
         height={1920}
       />
+      {/* slice render for the 2026-11-28 camera fixes: 1126 frames = story frames 590-1715 (offset 590).
+          Rendered in the cloud and spliced into out/cloud/Short1-1.mp4 instead of re-rendering the whole short. */}
+      <Composition
+        id="Short1Fix"
+        component={MolassesShort}
+        durationInFrames={1126}
+        fps={30}
+        width={1080}
+        height={1920}
+        defaultProps={{ offset: 590 }}
+      />
     </>
   );
 };
