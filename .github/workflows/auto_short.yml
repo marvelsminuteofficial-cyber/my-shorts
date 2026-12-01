@@ -48,9 +48,18 @@ jobs:
             --arg t "Dryly Told · webhook test" \
             --arg d "Autopilot ping. No video was published." \
             '{video_url:$u,title:$t,description:$d}' > payload.json
-          curl --fail-with-body -sS -X POST -H "Content-Type: application/json" \
-            --data @payload.json "$WEBHOOK"
-          echo "Webhook accepted the test payload."
+          CODE=$(curl -sS -o response.txt -w '%{http_code}' -X POST \
+            -H "Content-Type: application/json" --data @payload.json "$WEBHOOK")
+          cat response.txt; echo
+          if [ "$CODE" = "410" ]; then
+            echo "::error::Make returned 410 - the scenario behind MAKE_WEBHOOK_URL is off or the hook was rotated. Re-create/enable the scenario, then update the secret."
+            exit 1
+          fi
+          if [ "$CODE" -lt 200 ] || [ "$CODE" -ge 300 ]; then
+            echo "::error::Webhook returned HTTP $CODE"
+            exit 1
+          fi
+          echo "Webhook accepted the test payload (HTTP $CODE)."
 
   build:
     name: write episode
