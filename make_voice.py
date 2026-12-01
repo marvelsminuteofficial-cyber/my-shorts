@@ -1,24 +1,30 @@
-"""make_voice.py - voice.wav + words.json for a cartoon-3d-short.
+"""make_voice.py - voice.wav + words.json for a Dryly Told short.
 
-The channel narrator is a fixed Kokoro-82M blend, not a single voice:
+Two engines, one narrator identity:
 
-    0.55 * am_michael + 0.30 * am_fenrir + 0.15 * af_heart      speed 0.96
+  1. CLOUD (preferred): Chatterbox clones the 10 s reference take in assets/kokoro_ref.wav
+     (exaggeration=0.55, cfg_weight=0.45). That reference was synthesised from the permanent Kokoro blend
+     0.55 * am_michael + 0.30 * am_fenrir + 0.15 * af_heart at speed 0.96, so the channel timbre survives.
+  2. LOCAL fallback: the same Kokoro blend with dynamic per-sentence speed (weightier punchlines, brisker
+     long explanations), so the read never sounds metronomic.
 
-It is synthesised sentence by sentence (0.22 s between sentences, 0.35 s before a punchline / twist / callback,
-0.15 s of silence at the very start), then given a studio warmth pass in ffmpeg at 48 kHz
+Both engines synthesise sentence by sentence (0.22 s between sentences, 0.35 s before a punchline / twist /
+callback, 0.15 s of silence at the very start), then the take gets the studio warmth pass in ffmpeg at 48 kHz
 (highpass 85 Hz, +2 dB at 220 Hz, gentle compression, loudnorm to -16 LUFS).
 faster-whisper supplies the word timings, which are force-aligned onto the script we know was spoken.
 
 Usage
   python make_voice.py SCRIPT.md                       # reads the "## Voice script" section
   python make_voice.py SCRIPT.md --dry-run             # parse + normalise + print only
+  python make_voice.py SCRIPT.md --engine kokoro       # force the local fallback
+  python make_voice.py SCRIPT.md --engine chatterbox   # force the cloud clone (fails if not installed)
   python make_voice.py --text "one line to test" --out tmp/vtest
   python make_voice.py --retime --out audio            # re-time an existing voice.wav
   python make_voice.py SCRIPT.md --voice af_heart --speed 1.0    # one-off override, not the channel voice
 
 Outputs (in --out, default "audio")
   voice.wav    mono 24-bit, 48 kHz, warmed + loudness-normalised (mix.py reads it as-is)
-  words.json   {"voice", "blend", "speed", "model", "sample_rate", "duration", "speech_end",
+  words.json   {"engine", "voice", "blend", "speed", "model", "sample_rate", "duration", "speech_end",
                 "words_per_second", "lead_silence", "gaps", "text", "words": [{"word", "start", "end"}, ...]}
   script.txt   the exact normalised text that was spoken (so --retime can re-align it)
 
@@ -26,12 +32,13 @@ Notes
   - Markdown beat labels (lines ending in ":") and rules ("---") are dropped: only spoken lines are read.
   - Numbers are spoken the way a person says them: 1919 -> "nineteen nineteen", 1907 -> "nineteen oh seven".
   - PRONOUNCE below is the pronunciation guard: it removes TTS trap words before synthesis.
-  - Word timings come from faster-whisper and are meant to be spot-checked afterwards (see SKILL.md step 3).
+  - Word timings come from faster-whisper and are meant to be spot-checked afterwards (see AGENTS.md).
 """
 
 from __future__ import annotations
 
 import argparse
+import importlib.util
 import json
 import re
 import shutil
@@ -54,6 +61,18 @@ TAIL_PAD = 0.08      # natural pad kept after the last sample of every trimmed t
 VOICE_BLEND = {"am_michael": 0.55, "am_fenrir": 0.30, "af_heart": 0.15}
 DEFAULT_VOICE = "blend"
 DEFAULT_SPEED = 0.96
+
+# Chatterbox clones this clean 10 s reference take (made by scripts/make_kokoro_ref.py from the blend above).
+CHATTERBOX_REF = Path(__file__).resolve().parent / "assets" / "kokoro_ref.wav"
+CHATTERBOX_EXAGGERATION = 0.55
+CHATTERBOX_CFG_WEIGHT = 0.45
+
+# Dynamic local Kokoro speed: never one flat tempo. Beat lines lean back, long explanations move.
+SPEED_BEAT = 0.92
+SPEED_SHORT = 0.94
+SPEED_LONG = 0.99
+SPEED_BASE = 0.96
+SPEED_MIN, SPEED_MAX = 0.90, 1.02
 
 # Calibrated 2026-11-27: this blend at 0.96 speaks ~2.65 words/s of speech once Kokoro's own padding is trimmed
 # (rich, unhurried storytelling). 55-70 s therefore needs roughly 150-180 spoken words.
@@ -173,6 +192,24 @@ def plan_sentences(paragraphs: list[str]) -> list[tuple[str, float]]:
     return plan
 
 
+def speed_for(sentence: str, index: int, total: int) -> float:
+    """Local Kokoro fallback tempo. Beat lines and the callback lean back; long explanations move.
+
+    Chatterbox ignores this (it copies the cadence of the reference take), but a local render still needs
+    shape, so every sentence gets its own speed inside the 0.90-1.02 band.
+    """
+    words = len(sentence.split())
+    if index == total - 1 or is_beat(sentence, index, total):
+        s = SPEED_BEAT
+    elif words >= 20:
+        s = SPEED_LONG
+    elif words <= 7:
+        s = SPEED_SHORT
+    else:
+        s = SPEED_BASE
+    return round(min(SPEED_MAX, max(SPEED_MIN, s)), 3)
+
+
 # ---------------------------------------------------------------- synthesis
 def load_voice(pipe, spec: str):
     """A blended voice tensor (the channel narrator) or one named Kokoro voice."""
@@ -186,19 +223,20 @@ def load_voice(pipe, spec: str):
     return total
 
 
-def trim_silence(x, thresh_db: float = -45.0, head: float = HEAD_PAD, tail: float = TAIL_PAD):
-    """Kokoro puts its own 0.3-0.5 s of silence around every take. Strip it, keep a small natural pad, so the
-    scripted 0.22 / 0.35 s pauses are the pauses the viewer actually hears."""
+def trim_silence(x, sr: int = KOKORO_SR, thresh_db: float = -45.0, head: float = HEAD_PAD,
+                 tail: float = TAIL_PAD):
+    """Kokoro/Chatterbox put their own 0.3-0.5 s of silence around every take. Strip it, keep a small natural
+    pad, so the scripted 0.22 / 0.35 s pauses are the pauses the viewer actually hears."""
     import numpy as np
 
     thr = 10 ** (thresh_db / 20)
     idx = np.flatnonzero(np.abs(x) > thr)
     if not len(idx):
         return x
-    a = max(0, idx[0] - int(head * KOKORO_SR))
-    b = min(len(x), idx[-1] + int(tail * KOKORO_SR))
+    a = max(0, idx[0] - int(head * sr))
+    b = min(len(x), idx[-1] + int(tail * sr))
     x = x[a:b].copy()
-    f = min(int(0.005 * KOKORO_SR), len(x) // 2)  # 5 ms fade, so a cut never clicks
+    f = min(int(0.005 * sr), len(x) // 2)  # 5 ms fade, so a cut never clicks
     if f:
         ramp = np.linspace(0.0, 1.0, f, dtype="float32")
         x[:f] *= ramp
@@ -206,7 +244,15 @@ def trim_silence(x, thresh_db: float = -45.0, head: float = HEAD_PAD, tail: floa
     return x
 
 
-def synthesise(plan: list[tuple[str, float]], voice: str, speed: float):
+def _join_gap(chunks: list, gap: float, sr: int) -> None:
+    import numpy as np
+
+    insert = max(0.05, gap - HEAD_PAD - TAIL_PAD)
+    chunks.append(np.zeros(int(insert * sr), dtype="float32"))
+
+
+def synthesise_kokoro(plan: list[tuple[str, float]], voice: str, speed: float) -> tuple:
+    """Local fallback: the channel blend, one sentence at a time, with dynamic speed."""
     import numpy as np
     from kokoro import KPipeline
 
@@ -215,21 +261,76 @@ def synthesise(plan: list[tuple[str, float]], voice: str, speed: float):
     chunks = [np.zeros(int(LEAD_SILENCE * KOKORO_SR), dtype="float32")]
     for i, (text, gap) in enumerate(plan, 1):
         t0 = time.time()
-        audio = [a for _, _, a in pipe(text, voice=vt, speed=speed)]
+        this_speed = speed if voice != DEFAULT_VOICE else speed_for(text, i - 1, len(plan))
+        audio = [a for _, _, a in pipe(text, voice=vt, speed=this_speed)]
         if not audio:
             sys.exit(f"Kokoro returned no audio for sentence {i}: {text!r}")
-        joined = np.concatenate([a.detach().cpu().numpy() if hasattr(a, "detach") else np.asarray(a) for a in audio])
-        joined = trim_silence(joined.astype("float32"))
+        joined = np.concatenate(
+            [a.detach().cpu().numpy() if hasattr(a, "detach") else np.asarray(a) for a in audio]
+        ).astype("float32")
+        joined = trim_silence(joined, KOKORO_SR)
         chunks.append(joined)
-        # the take already carries HEAD_PAD + TAIL_PAD of near-silence, so insert the remainder
-        insert = max(0.05, gap - HEAD_PAD - TAIL_PAD)
-        chunks.append(np.zeros(int(insert * KOKORO_SR), dtype="float32"))
-        print(f"  [{i}/{len(plan)}] {len(joined) / KOKORO_SR:5.2f}s +{gap:.2f}s  {text[:62]}", flush=True)
+        _join_gap(chunks, gap, KOKORO_SR)
+        print(f"  [{i}/{len(plan)}] {len(joined) / KOKORO_SR:5.2f}s @ {this_speed:.2f}x +{gap:.2f}s  "
+              f"{text[:58]}", flush=True)
         print(f"        ({time.time() - t0:.1f}s to synthesise)", flush=True)
-    return np.concatenate(chunks)
+    return np.concatenate(chunks), KOKORO_SR
 
 
-def write_raw(path: Path, samples) -> None:
+def chatterbox_available() -> bool:
+    return importlib.util.find_spec("chatterbox") is not None and CHATTERBOX_REF.exists()
+
+
+def synthesise_chatterbox(plan: list[tuple[str, float]], ref: Path) -> tuple:
+    """Cloud voice: clone assets/kokoro_ref.wav sentence by sentence, with feeling.
+
+    exaggeration 0.55 keeps the deadpan dry but lets punchlines land; cfg_weight 0.45 keeps it close to the
+    reference timbre without flattening the read. If the model cannot load (no torch/CUDA, missing weights),
+    the caller falls back to Kokoro instead of failing the run.
+    """
+    import numpy as np
+    import torch
+    from chatterbox.tts import ChatterboxTTS
+
+    device = "cuda" if torch.cuda.is_available() else "cpu"
+    print(f"  chatterbox clone of {ref.name} on {device} "
+          f"(exaggeration={CHATTERBOX_EXAGGERATION}, cfg_weight={CHATTERBOX_CFG_WEIGHT})", flush=True)
+    model = ChatterboxTTS.from_pretrained(device=device)
+    sr = int(getattr(model, "sr", KOKORO_SR))
+    chunks = [np.zeros(int(LEAD_SILENCE * sr), dtype="float32")]
+    for i, (text, gap) in enumerate(plan, 1):
+        t0 = time.time()
+        wav = model.generate(
+            text,
+            audio_prompt_path=str(ref),
+            exaggeration=CHATTERBOX_EXAGGERATION,
+            cfg_weight=CHATTERBOX_CFG_WEIGHT,
+        )
+        if hasattr(wav, "detach"):
+            wav = wav.detach().cpu().numpy()
+        joined = np.asarray(wav, dtype="float32").reshape(-1)
+        joined = trim_silence(joined, sr)
+        chunks.append(joined)
+        _join_gap(chunks, gap, sr)
+        print(f"  [{i}/{len(plan)}] {len(joined) / sr:5.2f}s +{gap:.2f}s  {text[:58]}", flush=True)
+        print(f"        ({time.time() - t0:.1f}s to synthesise)", flush=True)
+    return np.concatenate(chunks), sr
+
+
+def synthesise(plan: list[tuple[str, float]], voice: str, speed: float, engine: str,
+               ref: Path) -> tuple:
+    """Try the requested engine, fall back to dynamic Kokoro if Chatterbox cannot run."""
+    if engine == "chatterbox":
+        try:
+            return synthesise_chatterbox(plan, ref)
+        except Exception as exc:  # noqa: BLE001 - a cloud hiccup must not kill the daily short
+            if not chatterbox_available():
+                raise
+            print(f"  WARNING: Chatterbox failed ({exc}); falling back to dynamic Kokoro", flush=True)
+    return synthesise_kokoro(plan, voice, speed)
+
+
+def write_raw(path: Path, samples, sr: int = KOKORO_SR) -> None:
     import numpy as np
     import soundfile as sf
 
@@ -237,7 +338,7 @@ def write_raw(path: Path, samples) -> None:
     if peak > 1.0:  # only scale down, never boost
         samples = samples / peak * 0.99
     path.parent.mkdir(parents=True, exist_ok=True)
-    sf.write(path, samples, KOKORO_SR, subtype="PCM_16")
+    sf.write(path, samples, sr, subtype="PCM_16")
 
 
 # The studio warmth pass. Same chain on every short: gentle low cut, a little body at 220 Hz, soft compression,
@@ -376,6 +477,10 @@ def main() -> None:
     ap.add_argument("--voice", default=DEFAULT_VOICE,
                     help=f"'blend' for the channel narrator, or one Kokoro voice id (default: {DEFAULT_VOICE})")
     ap.add_argument("--speed", type=float, default=DEFAULT_SPEED, help=f"speaking rate (default: {DEFAULT_SPEED})")
+    ap.add_argument("--engine", default="auto", choices=["auto", "chatterbox", "kokoro"],
+                    help="auto = Chatterbox when installed, else dynamic Kokoro (default: auto)")
+    ap.add_argument("--ref", default=str(CHATTERBOX_REF),
+                    help=f"Chatterbox clone reference wav (default: {CHATTERBOX_REF})")
     ap.add_argument("--model", default="small.en", help="faster-whisper model (default: small.en)")
     ap.add_argument("--retime", action="store_true",
                     help="skip synthesis: re-transcribe an existing <out>/voice.wav and rewrite words.json")
@@ -397,6 +502,7 @@ def main() -> None:
     if args.retime:
         if not wav.exists():
             sys.exit(f"{wav} not found: run without --retime first")
+        engine = "retime"
         import soundfile as sf
         duration = sf.info(str(wav)).duration
         txt = out / "script.txt"
@@ -407,24 +513,34 @@ def main() -> None:
     else:
         plan = plan_sentences(paragraphs)
         total_words = sum(len(s.split()) for s in (p for p, _ in plan))
+        want_cb = args.engine == "chatterbox" or (args.engine == "auto" and chatterbox_available())
+        engine_label = "chatterbox clone" if want_cb else "dynamic kokoro fallback"
         print(f"{len(paragraphs)} paragraph(s), {len(plan)} sentence(s), {total_words} words, "
-              f"voice {args.voice} @ {args.speed}x")
+              f"voice {args.voice} @ {args.speed}x, engine {engine_label}")
         for i, (s, gap) in enumerate(plan, 1):
             mark = "  <- beat" if gap == BEAT_GAP else ""
-            print(f"  {i:2d}. +{gap:.2f}s {s}{mark}")
+            local = speed_for(s, i - 1, len(plan))
+            print(f"  {i:2d}. +{gap:.2f}s {local:.2f}x {s}{mark}")
         if args.dry_run:
             speech = total_words / EST_WPS
             gaps = sum(g for _, g in plan) + LEAD_SILENCE
             print(f"\n~{EST_WPS} w/s -> speech {speech:.1f}s + gaps {gaps:.1f}s = {speech + gaps:.1f}s "
-                  f"(target 55-70 s)")
+                  f"(target 50-58 s)")
             return
 
         out.mkdir(parents=True, exist_ok=True)
-        print(f"\nsynthesising ({len(plan)} sentences; first run downloads Kokoro-82M + the voices)...")
-        samples = synthesise(plan, args.voice, args.speed)
+        ref = Path(args.ref)
+        engine = "chatterbox" if want_cb else "kokoro"
+        if engine == "chatterbox" and not ref.exists():
+            if args.engine == "chatterbox":
+                sys.exit(f"{ref} not found: run python scripts/make_kokoro_ref.py first")
+            print(f"  {ref} missing; using dynamic Kokoro", flush=True)
+            engine = "kokoro"
+        print(f"\nsynthesising ({len(plan)} sentences, {engine})...", flush=True)
+        samples, native_sr = synthesise(plan, args.voice, args.speed, engine, ref)
         with tempfile.TemporaryDirectory(prefix="voice_") as td:
             raw = Path(td) / "voice_raw.wav"
-            write_raw(raw, samples)
+            write_raw(raw, samples, native_sr)
             print("warming the voice (ffmpeg: highpass 85, +2 dB @ 220 Hz, compressor, loudnorm -16 LUFS, 48 kHz)")
             polish(raw, wav)
         import soundfile as sf
@@ -441,9 +557,14 @@ def main() -> None:
     speech = words[-1]["end"] if words else 0.0
     rate = len(words) / speech if speech else 0.0
     meta = {
+        "engine": engine,
         "voice": args.voice,
         "blend": {n: w for n, w in VOICE_BLEND.items()} if args.voice == "blend" else None,
+        "chatterbox": ({"reference": str(Path(args.ref).as_posix()),
+                        "exaggeration": CHATTERBOX_EXAGGERATION,
+                        "cfg_weight": CHATTERBOX_CFG_WEIGHT} if engine == "chatterbox" else None),
         "speed": args.speed,
+        "speeds": ([speed_for(s, i, len(plan)) for i, (s, _) in enumerate(plan)] if engine == "kokoro" else None),
         "model": args.model,
         "sample_rate": OUT_SR,
         "duration": round(duration, 3),

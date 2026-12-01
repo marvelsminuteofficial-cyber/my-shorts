@@ -7,17 +7,20 @@ Writes an ASS karaoke track: one bold uppercase line in the lower third, thick b
 being spoken highlighted yellow. The highlight is the only motion -- no spring pops (video-rules 3).
 """
 import json
+import os
 import sys
 from pathlib import Path
 
 PLAY_RES_X, PLAY_RES_Y = 1080, 1920
-FONT = "Impact"          # heavy display face; arialbd on systems without Impact
+# Heavy display face. CI installs Inter Black (public/fonts/Inter-Black.otf) and sets CAPTION_FONT=Inter.
+FONT = os.environ.get("CAPTION_FONT", "Impact")
 FONT_SIZE = 78
 MARGIN_V = 620           # lower third, clear of the platform button zones
 OUTLINE = 6
-ACTIVE = "&H00D7FF&"     # ASS BGR: yellow
+ACTIVE = "&H0038A8E8&"   # ASS AABBGGRR: brand mustard gold #E8A838
 PLAIN = "&H00FFFFFF&"    # white
-MAX_LINE_CHARS = 26      # phones read ~5-6 words at this size
+MAX_LINE_CHARS = 24      # 2-4 words per chunk at this size (AGENTS.md rule 6)
+MAX_WORDS = 4
 
 
 def groups(words):
@@ -29,7 +32,7 @@ def groups(words):
         chars = sum(len(x["word"]) + 1 for x in line)
         ends_sentence = w["word"].rstrip().endswith((".", "!", "?"))
         long_pause = nxt is None or (nxt["start"] - w["end"]) > 0.30
-        if ends_sentence or long_pause or chars >= MAX_LINE_CHARS:
+        if ends_sentence or long_pause or chars >= MAX_LINE_CHARS or len(line) >= MAX_WORDS:
             out.append(line)
             line = []
     if line:

@@ -19,8 +19,10 @@ if (!fs.existsSync(storyPath)) { console.error("story file not found:", storyPat
 const js = (await transform(fs.readFileSync(storyPath, "utf8"), { loader: "ts", format: "cjs", target: "node18" })).code;
 const mod = { exports: {} };
 new Function("exports", "module", js)(mod.exports, mod);
-const { SHOTS, TOTAL } = mod.exports;
-if (!SHOTS || !SHOTS.length) { console.error("no SHOTS in", storyPath); process.exit(1); }
+// Dryly Told templates export BEATS; the older shorts export SHOTS. Support both.
+const SHOTS = mod.exports.SHOTS || (mod.exports.BEATS ?? []).map((b) => ({ id: b.id, a: b.from, b: b.to }));
+const TOTAL = mod.exports.TOTAL;
+if (!SHOTS || !SHOTS.length) { console.error("no SHOTS or BEATS in", storyPath); process.exit(1); }
 
 const root = process.cwd();
 const dir = path.join(root, "out", "sheet");
@@ -37,7 +39,8 @@ execFileSync(process.execPath, ["scripts/stills.mjs", id, `out/sheet/s`, frames.
 // ---- tile: 4 x 4, each still scaled to 270x480, labelled with the shot id and its frame range ----
 const W = 270, H = 480;
 const ins = frames.map((x) => `${dir}/s${x.f}.jpg`);
-const parts = frames.map((x, i) => `[${i}]scale=${W}:${H},drawtext=fontfile='C\\:/Windows/Fonts/impact.ttf':text='S${x.id}  ${x.a}-${x.b}':x=10:y=10:fontsize=30:fontcolor=white:box=1:boxcolor=black@0.65:boxborderw=8[v${i}]`);
+const fontfile = process.platform === "win32" ? "C\\:/Windows/Fonts/impact.ttf" : "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf";
+const parts = frames.map((x, i) => `[${i}]scale=${W}:${H},drawtext=fontfile='${fontfile}':text='S${x.id}  ${x.a}-${x.b}':x=10:y=10:fontsize=30:fontcolor=white:box=1:boxcolor=black@0.65:boxborderw=8[v${i}]`);
 const cols = 4, rows = Math.ceil(frames.length / cols);
 const layout = [];
 for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) layout.push(`${c * W}_${r * H}`);

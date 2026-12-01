@@ -13,7 +13,7 @@ import { bundle } from "@remotion/bundler";
 import { renderStill, selectComposition } from "@remotion/renderer";
 import path from "node:path";
 
-const chrome = "C:/Program Files/Google/Chrome/Application/chrome.exe";
+const chrome = process.platform === "win32" ? "C:/Program Files/Google/Chrome/Application/chrome.exe" : undefined;
 const [id, prefix, frames, scale = "0.5"] = process.argv.slice(2);
 if (!id || !prefix || !frames) {
   console.error("usage: node scripts/stills.mjs <CompositionId> <outPrefix> <frame,frame,...> [scale]");

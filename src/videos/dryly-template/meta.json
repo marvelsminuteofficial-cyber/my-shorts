@@ -1,0 +1,10 @@
+{
+  "slug": "dryly-demo",
+  "composition": "DrylyDemo",
+  "title": "The 1904 Olympic Marathon Was Won by a Car",
+  "description": "In 1904, the Olympic marathon crossed 24.85 miles of Missouri dust in 90°F heat. One runner hitched a ride, one was chased by dogs, and the winner was carried over the line on strychnine and brandy.",
+  "topic": "1904 St. Louis Olympic marathon",
+  "template": true,
+  "demo": true,
+  "created": "2026-12-01"
+}

@@ -11,6 +11,7 @@
   "dependencies": {
     "@react-three/postprocessing": "^3.2.2",
     "@remotion/cli": "4.0.547",
+    "@remotion/fonts": "^4.0.547",
     "@remotion/three": "^4.0.547",
     "@types/three": "^0.187.0",
     "postprocessing": "^6.39.6",

@@ -1,0 +1,381 @@
+name: auto short
+
+# Dryly Told daily autopilot.
+# 09:00 IST = 03:30 UTC. Also runs on demand (Actions -> auto short -> Run workflow).
+# Flow: generate + verify + commit -> Coldframe render (20 chunks) -> mux -> captions -> release -> webhook.
+
+on:
+  schedule:
+    - cron: "30 3 * * *"
+  workflow_dispatch:
+    inputs:
+      ping_only:
+        description: "Send one test payload to MAKE_WEBHOOK_URL and stop"
+        type: boolean
+        default: false
+      topic:
+        description: "Optional topic override (leave empty to let the agent pick)"
+        type: string
+        default: ""
+
+concurrency:
+  group: auto-short
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+  actions: write
+
+env:
+  TZ: Asia/Kolkata
+
+jobs:
+  ping:
+    name: webhook ping
+    if: ${{ github.event_name == 'workflow_dispatch' && inputs.ping_only == true }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: POST test payload
+        env:
+          WEBHOOK: ${{ secrets.MAKE_WEBHOOK_URL }}
+        run: |
+          if [ -z "$WEBHOOK" ]; then
+            echo "::error::MAKE_WEBHOOK_URL is not set on this repository"
+            exit 1
+          fi
+          jq -n \
+            --arg u "https://example.com/dryly-told-webhook-test.mp4" \
+            --arg t "Dryly Told · webhook test" \
+            --arg d "Autopilot ping. No video was published." \
+            '{video_url:$u,title:$t,description:$d}' > payload.json
+          curl --fail-with-body -sS -X POST -H "Content-Type: application/json" \
+            --data @payload.json "$WEBHOOK"
+          echo "Webhook accepted the test payload."
+
+  build:
+    name: write episode
+    if: ${{ !(github.event_name == 'workflow_dispatch' && inputs.ping_only == true) }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+    outputs:
+      sha: ${{ steps.push.outputs.sha }}
+      slug: ${{ steps.meta.outputs.slug }}
+      composition: ${{ steps.meta.outputs.composition }}
+    env:
+      NVIDIA_API_KEY: ${{ secrets.NVIDIA_API_KEY }}
+      AUTOPILOT_TOPIC: ${{ inputs.topic }}
+      CAPTION_FONT: Inter
+      GH_TOKEN: ${{ secrets.AUTOPILOT_PAT || secrets.GITHUB_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          token: ${{ secrets.AUTOPILOT_PAT || secrets.GITHUB_TOKEN }}
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+
+      - name: Free disk space
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL || true
+          df -h /
+
+      - name: Install ffmpeg + fonts
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg fontconfig jq
+          mkdir -p "$HOME/.fonts"
+          cp public/fonts/Inter-Black.otf "$HOME/.fonts/" 2>/dev/null || true
+          fc-cache -f
+
+      - name: Install Node deps
+        run: npm ci
+
+      - name: Install Python voice + audio deps
+        run: |
+          set -euo pipefail
+          python -m pip install --upgrade pip
+          python -m pip install torch torchaudio --index-url https://download.pytorch.org/whl/cpu
+          # Chatterbox is the preferred clone; if its wheel breaks, make_voice.py falls back to Kokoro.
+          python -m pip install chatterbox-tts || echo "::warning::chatterbox-tts unavailable, using the Kokoro fallback"
+          python -m pip install kokoro soundfile faster-whisper numpy scipy pillow
+
+      - name: Install opencode
+        run: npm install -g opencode-ai && opencode --version
+
+      - name: Check secrets
+        run: |
+          if [ -z "$NVIDIA_API_KEY" ]; then
+            echo "::error::NVIDIA_API_KEY is not set on this repository"
+            exit 1
+          fi
+
+      - name: Write the episode
+        timeout-minutes: 50
+        run: |
+          opencode run \
+            --agent build \
+            --model nvidia/deepseek-ai/deepseek-v3.1 \
+            --auto \
+            "$(cat .github/prompts/auto_short.md)"
+
+      - name: Read the contract
+        id: meta
+        run: |
+          test -f .autopilot/meta.json || { echo "::error::agent did not write .autopilot/meta.json"; exit 1; }
+          echo "slug=$(jq -r .slug .autopilot/meta.json)" >> "$GITHUB_OUTPUT"
+          echo "composition=$(jq -r .composition .autopilot/meta.json)" >> "$GITHUB_OUTPUT"
+          jq . .autopilot/meta.json
+
+      - name: Verify the episode
+        env:
+          SLUG: ${{ steps.meta.outputs.slug }}
+          COMPOSITION: ${{ steps.meta.outputs.composition }}
+        run: |
+          set -euo pipefail
+          fail() { echo "::error::$*"; exit 1; }
+
+          test -f SCRIPT.md || fail "SCRIPT.md is missing"
+          test -d "src/videos/$SLUG" || fail "src/videos/$SLUG is missing"
+          test -f "src/videos/$SLUG/beats.ts" || fail "beats.ts is missing"
+          grep -q "$COMPOSITION" src/Root.tsx || fail "composition $COMPOSITION is not registered in src/Root.tsx"
+          grep -q "$SLUG" src/videos/topics.json || fail "topic $SLUG is not in src/videos/topics.json"
+
+          test -f audio/voice.wav || fail "audio/voice.wav is missing"
+          test -f audio/words.json || fail "audio/words.json is missing"
+          test -f audio/mix.wav || fail "audio/mix.wav is missing"
+          test -f out/all_shots_sheet.jpg || fail "out/all_shots_sheet.jpg is missing"
+
+          BEATS=$(jq -r .beats .autopilot/meta.json)
+          test "$BEATS" -ge 8 && test "$BEATS" -le 12 || fail "beat count $BEATS is outside 8-12"
+
+          python - <<'PY'
+          import json, subprocess, sys
+          meta = json.load(open(".autopilot/meta.json"))
+          words = json.load(open("audio/words.json"))["words"]
+          n = len(words)
+          dur = float(subprocess.check_output([
+              "ffprobe","-v","error","-show_entries","format=duration",
+              "-of","default=nw=1:nk=1","audio/voice.wav"]).decode().strip())
+          print(f"words={n} voice={dur:.2f}s beats={meta['beats']}")
+          ok = True
+          if not (125 <= n <= 165):
+              print(f"::error::spoken word count {n} is outside 125-165"); ok = False
+          if not (48.0 <= dur <= 62.0):
+              print(f"::error::voice duration {dur:.1f}s is outside 48-62s"); ok = False
+          if not ok:
+              sys.exit(1)
+          PY
+
+          python scripts/sheet_qa.py out/all_shots_sheet.jpg --beats "$BEATS"
+          npx --no-install tsc --noEmit
+
+      - name: Upload episode inputs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: episode-inputs
+          if-no-files-found: warn
+          retention-days: 7
+          path: |
+            audio/voice.wav
+            audio/words.json
+            audio/mix.wav
+            out/all_shots_sheet.jpg
+            SCRIPT.md
+
+      - name: Commit and push
+        id: push
+        env:
+          SLUG: ${{ steps.meta.outputs.slug }}
+        run: |
+          set -euo pipefail
+          git config user.name "dryly-autopilot"
+          git config user.email "autopilot@users.noreply.github.com"
+          git add -A -- SCRIPT.md .autopilot src/Root.tsx src/videos/topics.json "src/videos/$SLUG"
+          if git diff --cached --quiet; then
+            echo "::error::nothing to commit - the agent produced no source changes"
+            exit 1
+          fi
+          TITLE=$(jq -r .title .autopilot/meta.json)
+          git commit -m "autopilot: $TITLE"
+          git push origin HEAD:main
+          echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+
+  render:
+    name: render + publish
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    env:
+      GH_TOKEN: ${{ secrets.AUTOPILOT_PAT || secrets.GITHUB_TOKEN }}
+      WEBHOOK: ${{ secrets.MAKE_WEBHOOK_URL }}
+      CAPTION_FONT: Inter
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          token: ${{ secrets.AUTOPILOT_PAT || secrets.GITHUB_TOKEN }}
+          fetch-depth: 0
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install ffmpeg + fonts
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg fontconfig jq
+          mkdir -p "$HOME/.fonts"
+          cp public/fonts/Inter-Black.otf "$HOME/.fonts/" 2>/dev/null || true
+          fc-cache -f
+
+      - name: Restore voice + timings + sheet
+        uses: actions/download-artifact@v4
+        with:
+          name: episode-inputs
+          path: _inputs
+
+      - name: Stage inputs
+        run: |
+          mkdir -p audio out
+          cp -r _inputs/audio/. audio/ 2>/dev/null || true
+          cp _inputs/all_shots_sheet.jpg out/ 2>/dev/null || true
+          ls -lh audio out
+
+      - name: Resolve episode
+        id: ep
+        run: |
+          SLUG=$(jq -r .slug .autopilot/meta.json)
+          COMPOSITION=$(jq -r .composition .autopilot/meta.json)
+          echo "slug=$SLUG" >> "$GITHUB_OUTPUT"
+          echo "composition=$COMPOSITION" >> "$GITHUB_OUTPUT"
+          echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+
+      - name: Dispatch Coldframe
+        id: dispatch
+        env:
+          SLUG: ${{ steps.ep.outputs.slug }}
+          COMPOSITION: ${{ steps.ep.outputs.composition }}
+          SHA: ${{ steps.ep.outputs.sha }}
+        run: |
+          set -euo pipefail
+          gh workflow run coldframe.yml -r main \
+            -f composition="$COMPOSITION" \
+            -f chunks=20 \
+            -f output-name="$SLUG.mp4"
+          for i in $(seq 1 90); do
+            RUN_ID=$(gh run list --workflow=coldframe.yml --limit 20 \
+              --json databaseId,headSha \
+              --jq "[.[] | select(.headSha==\"$SHA\")][0].databaseId // empty")
+            if [ -n "$RUN_ID" ]; then break; fi
+            sleep 10
+          done
+          if [ -z "${RUN_ID:-}" ]; then
+            echo "::error::Coldframe run for $SHA never appeared"
+            exit 1
+          fi
+          echo "run_id=$RUN_ID" >> "$GITHUB_OUTPUT"
+          echo "Coldframe run $RUN_ID"
+
+      - name: Wait for render
+        env:
+          RUN_ID: ${{ steps.dispatch.outputs.run_id }}
+        run: gh run watch "$RUN_ID" --exit-status --interval 20
+
+      - name: Download render
+        id: download
+        env:
+          RUN_ID: ${{ steps.dispatch.outputs.run_id }}
+        run: |
+          set -euo pipefail
+          mkdir -p out/cloud
+          gh run download "$RUN_ID" -D out/cloud
+          VIDEO=$(find out/cloud -type f -name '*.mp4' -printf '%s %p\n' | sort -nr | head -1 | cut -d' ' -f2-)
+          if [ -z "$VIDEO" ]; then
+            echo "::error::Coldframe produced no MP4"
+            find out/cloud -maxdepth 3 -type f | head -50
+            exit 1
+          fi
+          echo "video=$VIDEO" >> "$GITHUB_OUTPUT"
+          ffprobe -v error -show_entries format=duration,size -of default=nw=1 "$VIDEO"
+
+      - name: Mux voice + score
+        run: |
+          set -euo pipefail
+          ffmpeg -y -v error -nostdin -i "${{ steps.download.outputs.video }}" -i audio/mix.wav \
+            -map 0:v:0 -map 1:a:0 -c:v copy -c:a aac -b:a 320k -shortest final.mp4
+          ffprobe -v error -show_entries format=duration -of csv=p=0 final.mp4
+
+      - name: Burn captions once
+        env:
+          SLUG: ${{ steps.ep.outputs.slug }}
+        run: |
+          set -euo pipefail
+          mkdir -p "out/$SLUG"
+          python scripts/captions.py audio/words.json "out/$SLUG/captions.ass"
+          ffmpeg -y -v error -nostdin -i final.mp4 \
+            -vf "subtitles=out/$SLUG/captions.ass:fontsdir=$HOME/.fonts" \
+            -c:v libx264 -preset medium -crf 17 -pix_fmt yuv420p \
+            -c:a copy -movflags +faststart final_captions.mp4
+
+      - name: QA the captioned final
+        run: |
+          set -euo pipefail
+          ffprobe -v error -show_entries \
+            stream=codec_type,codec_name,width,height,r_frame_rate:format=duration \
+            -of default=nw=1 final_captions.mp4
+          DUR=$(ffprobe -v error -show_entries format=duration -of csv=p=0 final_captions.mp4)
+          python - "$DUR" <<'PY'
+          import sys
+          d = float(sys.argv[1])
+          print(f"final duration {d:.2f}s")
+          if not (45.0 <= d <= 65.0):
+              raise SystemExit(f"::error::final duration {d:.2f}s is outside 45-65s")
+          PY
+          PEAK=$(ffmpeg -hide_banner -nostats -i final_captions.mp4 -af "volumedetect" -f null - 2>&1 | grep max_volume | awk '{print $5}')
+          echo "max_volume ${PEAK} dB"
+
+      - name: Publish release
+        id: release
+        env:
+          SLUG: ${{ steps.ep.outputs.slug }}
+        run: |
+          set -euo pipefail
+          TITLE=$(jq -r .title .autopilot/meta.json)
+          DESC=$(jq -r .description .autopilot/meta.json)
+          TAG="short-$SLUG-$(date -u +%Y%m%d-%H%M)"
+          ASSET="dryly-told-$SLUG.mp4"
+          cp final_captions.mp4 "$ASSET"
+          gh release create "$TAG" "$ASSET" --title "$TITLE" --notes "$DESC"
+          URL="https://github.com/${GITHUB_REPOSITORY}/releases/download/$TAG/$ASSET"
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+          echo "url=$URL" >> "$GITHUB_OUTPUT"
+          echo "$URL"
+
+      - name: Upload captioned final
+        uses: actions/upload-artifact@v4
+        with:
+          name: final-captions
+          retention-days: 7
+          path: final_captions.mp4
+
+      - name: POST webhook
+        if: env.WEBHOOK != ''
+        run: |
+          set -euo pipefail
+          jq -n \
+            --arg u "${{ steps.release.outputs.url }}" \
+            --arg t "$(jq -r .title .autopilot/meta.json)" \
+            --arg d "$(jq -r .description .autopilot/meta.json)" \
+            '{video_url:$u,title:$t,description:$d}' > payload.json
+          curl --fail-with-body -sS -X POST -H "Content-Type: application/json" \
+            --data @payload.json "$WEBHOOK"
+          echo "Webhook accepted the episode."
