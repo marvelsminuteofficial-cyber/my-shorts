@@ -2,11 +2,15 @@
 // usage: node scripts/contact_sheet.mjs <CompositionId> [storyPath] [scale]
 // Reads the shot table (SHOTS / TOTAL) straight out of the story file so every short gets the same sheet.
 import fs from "node:fs";
+import os from "node:os";
 import path from "node:path";
 import { execFileSync } from "node:child_process";
 import { transform } from "esbuild";
 
-const BIG = "E:/shorts-studio/tmp/remotion-tmp"; // keep the bundle on the big drive (rule 1)
+// keep the bundle on the big drive locally; use the runner temp dir on CI
+const BIG = process.platform === "win32"
+  ? "E:/shorts-studio/tmp/remotion-tmp"
+  : `${os.tmpdir().replace(/[\\/]+$/, "")}/remotion-tmp`;
 fs.mkdirSync(BIG, { recursive: true });
 process.env.TEMP = process.env.TMP = process.env.REMOTION_TMP = BIG;
 
