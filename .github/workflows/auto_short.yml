@@ -65,7 +65,7 @@ jobs:
     name: write episode
     if: ${{ !(github.event_name == 'workflow_dispatch' && inputs.ping_only == true) }}
     runs-on: ubuntu-latest
-    timeout-minutes: 75
+    timeout-minutes: 120
     outputs:
       sha: ${{ steps.push.outputs.sha }}
       slug: ${{ steps.meta.outputs.slug }}
@@ -129,11 +129,11 @@ jobs:
           fi
 
       - name: Write the episode
-        timeout-minutes: 50
+        timeout-minutes: 90
         run: |
           opencode run \
             --agent build \
-            --model nvidia/deepseek-ai/deepseek-v3.1 \
+            --model nvidia/moonshotai/kimi-k3.1-pro \
             --auto \
             "$(cat .github/prompts/auto_short.md)"
 

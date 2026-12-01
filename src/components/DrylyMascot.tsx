@@ -232,27 +232,42 @@ export const DrylyMascot: React.FC<DrylyMascotProps> = ({
           </g>
         )}
 
-        {/* explaining arm: raised clear of the head silhouette, mitten open */}
+        {/* explaining arm: a thick navy sleeve, a cuff, then one clean rounded hand */}
         {expression === "explaining" && hold === "none" && (
           <g>
+            {/* sleeve, shoulder to wrist */}
             <path
-              d="M396 700 C 470 686 520 654 558 612 L 600 650 C 554 696 496 728 434 736 Z"
-              fill={DRYLY.skin}
+              d="M424 748 C 498 732 552 690 578 634 L 612 650 C 584 716 518 768 444 784 Z"
+              fill={DRYLY.navy}
               stroke={DRYLY.ink}
               strokeWidth={6}
               strokeLinejoin="round"
             />
-            <g transform="translate(600 574) rotate(-20)">
+            {/* cuff */}
+            <path
+              d="M572 626 L 608 644 L 618 620 L 582 602 Z"
+              fill={DRYLY.navyDark}
+              stroke={DRYLY.ink}
+              strokeWidth={5}
+              strokeLinejoin="round"
+            />
+            {/* open hand, aligned with the forearm */}
+            <g transform="translate(596 620) rotate(26)">
               <path
-                d="M-44 8 C -44 -12 -30 -26 -12 -26 C -6 -26 0 -23 4 -18 C 10 -30 28 -28 32 -14 C 42 -9 44 4 38 16 C 30 30 10 38 -6 36 C -28 34 -42 22 -44 8 Z"
+                d="M-33 15 C -41 -3 -31 -21 -13 -27 C -2 -31 10 -27 17 -19 C 24 -27 36 -26 42 -16 C 48 -6 44 7 36 14 C 38 24 30 34 18 37 C 4 40 -11 34 -20 24 C -26 18 -31 16 -33 15 Z"
                 fill={DRYLY.skin}
                 stroke={DRYLY.ink}
                 strokeWidth={5}
                 strokeLinejoin="round"
               />
-              <path d="M-34 20 C -50 14 -54 30 -40 34" fill={DRYLY.skin} stroke={DRYLY.ink} strokeWidth={5} strokeLinejoin="round" />
-              <path d="M-8 -24 L -8 -4" fill="none" stroke={DRYLY.ink} strokeWidth={4} strokeLinecap="round" opacity={0.55} />
-              <path d="M22 -22 L 18 4" fill="none" stroke={DRYLY.ink} strokeWidth={4} strokeLinecap="round" opacity={0.55} />
+              {/* four finger creases */}
+              <path d="M-9 -27 C -7 -16 -10 -5 -15 3" fill="none" stroke={DRYLY.ink} strokeWidth={4} strokeLinecap="round" opacity={0.55} />
+              <path d="M6 -28 C 8 -17 5 -5 0 2" fill="none" stroke={DRYLY.ink} strokeWidth={4} strokeLinecap="round" opacity={0.55} />
+              <path d="M22 -21 C 24 -12 21 -2 16 5" fill="none" stroke={DRYLY.ink} strokeWidth={4} strokeLinecap="round" opacity={0.55} />
+              {/* thumb */}
+              <path d="M-31 11 C -47 3 -53 20 -38 27 C -30 31 -24 26 -25 20" fill={DRYLY.skin} stroke={DRYLY.ink} strokeWidth={5} strokeLinejoin="round" />
+              {/* wrist crease */}
+              <path d="M-19 31 C -5 35 11 32 21 25" fill="none" stroke={DRYLY.ink} strokeWidth={3} strokeLinecap="round" opacity={0.35} />
             </g>
           </g>
         )}

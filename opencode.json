@@ -1,15 +1,26 @@
 {
   "$schema": "https://opencode.ai/config.json",
-  "model": "nvidia/deepseek-ai/deepseek-v3.1",
-  "providers": {
+  "model": "nvidia/moonshotai/kimi-k3.1-pro",
+  "provider": {
     "nvidia": {
+      "npm": "@ai-sdk/openai-compatible",
       "name": "NVIDIA NIM",
       "env": ["NVIDIA_API_KEY"],
-      "package": "@opencode/ai/providers/openai-compatible",
-      "settings": {
+      "options": {
         "baseURL": "https://integrate.api.nvidia.com/v1"
       },
       "models": {
+        "moonshotai/kimi-k3.1-pro": {
+          "name": "Kimi K3.1 Pro (NVIDIA)",
+          "limit": { "context": 1048576, "output": 65536 },
+          "options": {
+            "reasoningEffort": "max"
+          },
+          "variants": {
+            "high": { "reasoningEffort": "high" },
+            "max": { "reasoningEffort": "max" }
+          }
+        },
         "deepseek-ai/deepseek-v3.1": {
           "name": "DeepSeek V3.1 (NVIDIA)",
           "limit": { "context": 128000, "output": 16384 }
@@ -25,8 +36,5 @@
       }
     }
   },
-  "permissions": [
-    { "action": "shell", "resource": "git push *", "effect": "deny" },
-    { "action": "shell", "resource": "git commit *", "effect": "deny" }
-  ]
+  "permission": "allow"
 }

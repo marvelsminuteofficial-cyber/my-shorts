@@ -264,6 +264,61 @@ const diamond = (x: number, y: number, z: number) => {
   return `M ${a.X} ${a.Y} L ${b.X} ${b.Y} L ${c.X} ${c.Y} L ${d.X} ${d.Y} Z`;
 };
 
+const PLINTH_Z = -1.15;
+const PLINTH_OVERHANG = 0.22;
+
+/**
+ * Solid base slab under the low-poly terrain. The tiles extrude from z=0, so
+ * without this they read as floating diamonds; the plinth gives the atlas the
+ * look of a physical model sitting on the evidence board.
+ */
+const AtlasPlinth: React.FC = () => {
+  const x0 = -PLINTH_OVERHANG;
+  const y0 = -PLINTH_OVERHANG;
+  const x1 = 7 + PLINTH_OVERHANG;
+  const y1 = 5 + PLINTH_OVERHANG;
+  const a = iso(x0, y0, 0);
+  const b = iso(x1, y0, 0);
+  const c = iso(x1, y1, 0);
+  const d = iso(x0, y1, 0);
+  const b0 = iso(x1, y0, PLINTH_Z);
+  const c0 = iso(x1, y1, PLINTH_Z);
+  const d0 = iso(x0, y1, PLINTH_Z);
+  return (
+    <g>
+      {/* top face: a thin manila lip shows around the terrain */}
+      <path
+        d={`M ${a.X} ${a.Y} L ${b.X} ${b.Y} L ${c.X} ${c.Y} L ${d.X} ${d.Y} Z`}
+        fill={DRYLY.manila}
+        stroke={DRYLY.ink}
+        strokeWidth={3}
+        strokeLinejoin="round"
+      />
+      {/* right face */}
+      <path
+        d={`M ${b.X} ${b.Y} L ${c.X} ${c.Y} L ${c0.X} ${c0.Y} L ${b0.X} ${b0.Y} Z`}
+        fill={DRYLY.cork}
+        stroke={DRYLY.ink}
+        strokeWidth={3}
+        strokeLinejoin="round"
+      />
+      {/* left face, one shade darker so the slab reads as solid */}
+      <path
+        d={`M ${d.X} ${d.Y} L ${c.X} ${c.Y} L ${c0.X} ${c0.Y} L ${d0.X} ${d0.Y} Z`}
+        fill={DRYLY.manila}
+        stroke={DRYLY.ink}
+        strokeWidth={3}
+        strokeLinejoin="round"
+      />
+      <path
+        d={`M ${d.X} ${d.Y} L ${c.X} ${c.Y} L ${c0.X} ${c0.Y} L ${d0.X} ${d0.Y} Z`}
+        fill={DRYLY.ink}
+        opacity={0.12}
+      />
+    </g>
+  );
+};
+
 export const AtlasPlate: React.FC<{ labels?: string[]; progress?: number }> = ({ labels = [], progress = 1 }) => {
   const frame = useCurrentFrame();
   const routeP = Math.min(1, Math.max(0, progress));
@@ -275,6 +330,7 @@ export const AtlasPlate: React.FC<{ labels?: string[]; progress?: number }> = ({
           <line key={`a${i}`} x1={410 + i * 56} y1={120 - i * 28} x2={410 - 160 + i * 56} y2={440 - i * 28} />
         ))}
       </g>
+      <AtlasPlinth />
       {GRID.filter((t) => !t.water).map((t) => {
         const top = diamond(t.x, t.y, t.h);
         const a = iso(t.x, t.y, t.h);

@@ -130,6 +130,16 @@ Rules:
 - Date chips: manila tab with a punched hole, plum mono text; never a rounded pill.
 - Source line: 22–26 px mono, 70% plum, bottom-left, e.g. `SOURCE: NATIONAL ARCHIVES, 1919`.
 
+### 4.9 Copy hierarchy — say it once
+
+- The headline above the panel states the beat's claim. The pinned card underneath is a **second read**:
+  evidence, a number, a quote, or the consequence.
+- **Never repeat the headline inside the pinned card** — not the whole line, not a long phrase from it, not the
+  same words split across a label and a big number. The viewer has already read it.
+- The card must add a fact the headline does not state. If the card only makes sense by restating the headline,
+  the beat is split wrong; rewrite the card or cut the beat.
+- This applies to `body`, `number`, `unit`, `labels`, and any hard-coded card line in `Story.tsx`.
+
 ---
 
 ## 5. The mascot
@@ -292,6 +302,7 @@ screen-space reflections, glossy PBR, HDRI reflections, 3D people, 3D mascots, 3
 
 **Don't**
 - Don't make a “3D town” or a cinematic fly-through.
+- Don't repeat the headline inside the pinned card; the card must add information, not echo the claim.
 - Don't stack two caption lines, two headlines, or two competing focal points.
 - Don't use red for decoration; it means attention or alarm.
 - Don't use metric in the narration.
@@ -304,8 +315,9 @@ screen-space reflections, glossy PBR, HDRI reflections, 3D people, 3D mascots, 3
 
 1. Cream paper + plum ink? (not grey, not black)
 2. One focal evidence object, one mascot reaction, one caption line?
-3. Red rationed to one meaning?
-4. Caption clear of the face and platform UI?
-5. If 3D: orthographic/locked, palette-tinted, no clipping, no people?
-6. Does the frame state the fact without the narrator?
-7. Would this sit on `assets/STYLE_BOARD.jpg` without looking pasted in?
+3. Does the pinned card add a fact, or does it repeat the headline?
+4. Red rationed to one meaning?
+5. Caption clear of the face and platform UI?
+6. If 3D: orthographic/locked, palette-tinted, no clipping, no people?
+7. Does the frame state the fact without the narrator?
+8. Would this sit on `assets/STYLE_BOARD.jpg` without looking pasted in?

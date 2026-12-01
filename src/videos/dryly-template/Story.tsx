@@ -172,8 +172,18 @@ const Card: React.FC<{ beat: Beat; tone?: "cream" | "manila" | "plum"; rotate?: 
         ) : beat.kind === "quote" ? (
           <>
             <Main>
-              <div style={{ fontFamily: FONT_DISPLAY, fontWeight: 900, fontSize: 50, lineHeight: 1.12, letterSpacing: -0.6 }}>
-                “{beat.body ?? "THE QUOTE GOES HERE."}”
+              <MonoLabel>THE EVIDENCE</MonoLabel>
+              <div
+                style={{
+                  marginTop: 18,
+                  fontFamily: FONT_DISPLAY,
+                  fontWeight: 900,
+                  fontSize: 46,
+                  lineHeight: 1.12,
+                  letterSpacing: -0.6,
+                }}
+              >
+                {beat.body ?? "THE EVIDENCE GOES HERE."}
               </div>
             </Main>
             <MonoLabel>{labels[0] ?? "ATTRIBUTION, 1904"}</MonoLabel>
@@ -194,12 +204,12 @@ const Card: React.FC<{ beat: Beat; tone?: "cream" | "manila" | "plum"; rotate?: 
         ) : beat.kind === "callback" ? (
           <>
             <Main>
-              <MonoLabel>THE FIRST MAN ACROSS THE LINE</MonoLabel>
+              <MonoLabel>THE PUNCHLINE</MonoLabel>
               <div style={{ marginTop: 18 }}>
                 <Body size={35}>{beat.body}</Body>
               </div>
-              <div style={{ marginTop: 30, fontFamily: FONT_DISPLAY, fontWeight: 900, fontSize: 74, lineHeight: 0.94, letterSpacing: -2 }}>
-                ARRIVED BY CAR.
+              <div style={{ marginTop: 30, fontFamily: FONT_DISPLAY, fontWeight: 900, fontSize: 70, lineHeight: 0.94, letterSpacing: -2 }}>
+                24.85 MILES. ONE LIFT.
               </div>
             </Main>
             <LabelRow labels={labels} />

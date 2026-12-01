@@ -52,6 +52,8 @@ cp -r src/videos/dryly-template src/videos/<slug>
   total 1500–1740 frames (50–58 s).
 - Keep the `DrylyStory` structure. The mascot (`src/components/DrylyMascot.tsx`) appears in **5+ beats** and
   never in the 3D plate.
+- Never repeat the headline inside the pinned card. `body`, `number`, `unit` and `labels` must add a new fact;
+  if the card only makes sense by restating the headline, rewrite the card or split the beat.
 - At most **one** `atlas` / `cutaway` / `layers` beat (180–270 frames), and only when the story is genuinely
   about geography, terrain, a building or a cross-section. Zero is fine.
 - No captions, no lower-third text and no audio inside the composition. Captions are burned later.
@@ -88,6 +90,7 @@ python scripts/sheet_qa.py out/all_shots_sheet.jpg --beats <n>
 Then **open `out/all_shots_sheet.jpg` with the `read` tool** and judge every tile. Reject and fix if:
 
 - a headline or card text is clipped, or two text blocks collide;
+- the pinned card repeats the headline instead of adding a fact;
 - the mascot is missing, off-model, cropped, or sits on the caption band;
 - a label is unreadable at phone size;
 - a plate is not locked/orthographic, or the palette drifts;

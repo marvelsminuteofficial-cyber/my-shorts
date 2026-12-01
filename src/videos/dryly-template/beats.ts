@@ -157,6 +157,35 @@ export const BEATS: Beat[] = [
   },
 ];
 
+const normalizeCopy = (value: string) => value.toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+
+/**
+ * DRYLY_TOLD_STYLE.md §4.9: the pinned card is a second read, never a restatement.
+ * Fail the render/build loudly if a beat echoes its headline in the card copy.
+ */
+const assertNoHeadlineRepeat = (beat: Beat) => {
+  const headline = normalizeCopy(beat.headline);
+  const cardText = [beat.body, beat.number, beat.unit, ...(beat.labels ?? [])];
+  for (const text of cardText) {
+    if (!text) continue;
+    const card = normalizeCopy(text);
+    if (!card) continue;
+    const echoes =
+      card === headline ||
+      (card.length >= 24 && headline.includes(card)) ||
+      (headline.length >= 24 && card.includes(headline));
+    if (echoes) {
+      throw new Error(
+        `Beat "${beat.id}" repeats its headline inside the pinned card. ` +
+          `Headline: "${beat.headline}" / card: "${text}". ` +
+          `The card must add a new fact instead (DRYLY_TOLD_STYLE.md §4.9).`,
+      );
+    }
+  }
+};
+
+BEATS.forEach(assertNoHeadlineRepeat);
+
 export const TOTAL = BEATS[BEATS.length - 1].to;
 
 export const TOPIC = {
