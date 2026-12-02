@@ -65,7 +65,7 @@ jobs:
     name: write episode
     if: ${{ !(github.event_name == 'workflow_dispatch' && inputs.ping_only == true) }}
     runs-on: ubuntu-latest
-    timeout-minutes: 120
+    timeout-minutes: 250
     outputs:
       sha: ${{ steps.push.outputs.sha }}
       slug: ${{ steps.meta.outputs.slug }}
@@ -113,10 +113,29 @@ jobs:
         run: |
           set -euo pipefail
           python -m pip install --upgrade pip
-          python -m pip install torch torchaudio --index-url https://download.pytorch.org/whl/cpu
-          # Chatterbox is the preferred clone; if its wheel breaks, make_voice.py falls back to Kokoro.
-          python -m pip install chatterbox-tts || echo "::warning::chatterbox-tts unavailable, using the Kokoro fallback"
+
+          # Chatterbox pins torch 2.6.0. Install the matching CPU wheels first, otherwise pip replaces them
+          # with the CUDA build and downloads ~2.5 GB of nvidia-* wheels on a CPU runner.
+          python -m pip install "torch==2.6.0" "torchaudio==2.6.0" \
+            --index-url https://download.pytorch.org/whl/cpu
+
+          # Chatterbox is the preferred clone. Keep its full pip log so a real install failure is visible
+          # instead of being hidden behind make_voice.py's Kokoro fallback.
+          if python -m pip install "chatterbox-tts==0.1.7" > /tmp/chatterbox-pip.log 2>&1; then
+            if python -c "import importlib.util, sys; sys.exit(0 if importlib.util.find_spec('chatterbox') else 1)"; then
+              echo "chatterbox-tts installed and importable"
+            else
+              echo "::warning::chatterbox-tts installed but is not importable; make_voice.py will use the dynamic Kokoro fallback"
+            fi
+          else
+            echo "::warning::chatterbox-tts failed to install; make_voice.py will use the dynamic Kokoro fallback"
+            echo "----- chatterbox pip log (last 80 lines) -----"
+            tail -n 80 /tmp/chatterbox-pip.log || true
+            echo "----------------------------------------------"
+          fi
+
           python -m pip install kokoro soundfile faster-whisper numpy scipy pillow
+          python -m pip check || echo "::warning::pip check reported a dependency conflict (see above)"
 
       - name: Install opencode
         run: npm install -g opencode-ai && opencode --version
@@ -129,13 +148,88 @@ jobs:
           fi
 
       - name: Write the episode
-        timeout-minutes: 90
+        id: write
+        timeout-minutes: 210
+        continue-on-error: false
         run: |
-          opencode run \
-            --agent build \
-            --model nvidia/moonshotai/kimi-k3.1-pro \
-            --auto \
-            "$(cat .github/prompts/auto_short.md)"
+          set -euo pipefail
+
+          PROMPT="$(cat .github/prompts/auto_short.md)"
+          PRIMARY="nvidia/moonshotai/kimi-k3.1-pro"
+          FALLBACK="nvidia/z-ai/glm-5.3-flash"
+          ATTEMPTS=2
+          SLEEP=30
+          ATTEMPT_TIMEOUT=45m
+
+          reset_workspace() {
+            # Each attempt starts from a clean checkout. This drops a half-written SCRIPT.md, a partial
+            # src/videos/<slug>, and a stale .autopilot/meta.json so "created yet" means this attempt.
+            git reset --hard HEAD >/dev/null 2>&1 || true
+            git clean -fd >/dev/null 2>&1 || true
+            rm -rf .autopilot
+            rm -f SCRIPT.md audio/voice.wav audio/words.json audio/mix.wav out/all_shots_sheet.jpg
+          }
+
+          try_model() {
+            local model="$1"
+            local attempt rc log
+            for attempt in $(seq 1 "$ATTEMPTS"); do
+              log="$(mktemp)"
+              echo "::group::$model - attempt $attempt/$ATTEMPTS"
+              set +e
+              timeout --kill-after=30s "$ATTEMPT_TIMEOUT" \
+                opencode run \
+                  --agent build \
+                  --model "$model" \
+                  --auto \
+                  "$PROMPT" 2>&1 | tee "$log"
+              rc=${PIPESTATUS[0]}
+              set -e
+              echo "::endgroup::"
+
+              if [ "$rc" -eq 0 ] && [ -s .autopilot/meta.json ]; then
+                echo "$model" > .autopilot/model.txt
+                echo "::notice::$model completed the episode on attempt $attempt/$ATTEMPTS"
+                rm -f "$log"
+                return 0
+              fi
+
+              if grep -qiE "service unavailable|temporarily overloaded|overloaded|503|429|rate.?limit" "$log"; then
+                echo "::warning::$model hit a transient provider error (attempt $attempt/$ATTEMPTS, exit $rc)"
+              elif [ "$rc" -eq 124 ]; then
+                echo "::warning::$model timed out after $ATTEMPT_TIMEOUT (attempt $attempt/$ATTEMPTS)"
+              elif [ "$rc" -eq 0 ]; then
+                echo "::warning::$model exited 0 but did not write .autopilot/meta.json (attempt $attempt/$ATTEMPTS)"
+              else
+                echo "::warning::$model failed (attempt $attempt/$ATTEMPTS, exit $rc)"
+              fi
+              echo "----- last 20 log lines -----"
+              tail -n 20 "$log" || true
+              echo "-----------------------------"
+              rm -f "$log"
+
+              if [ "$attempt" -lt "$ATTEMPTS" ]; then
+                reset_workspace
+                echo "Sleeping ${SLEEP}s before retry..."
+                sleep "$SLEEP"
+              fi
+            done
+            return 1
+          }
+
+          if try_model "$PRIMARY"; then
+            exit 0
+          fi
+
+          echo "::warning::$PRIMARY failed after $ATTEMPTS attempts; falling back to $FALLBACK"
+          reset_workspace
+
+          if try_model "$FALLBACK"; then
+            exit 0
+          fi
+
+          echo "::error::Both $PRIMARY and $FALLBACK failed after $ATTEMPTS attempts each; .autopilot/meta.json was not created."
+          exit 1
 
       - name: Read the contract
         id: meta
