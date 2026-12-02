@@ -9,7 +9,9 @@ complete, renderable episode, or stop and explain exactly what is broken.
 2. `DRYLY_TOLD_STYLE.md` — the visual bible.
 3. `src/videos/topics.json` and the folder names in `src/videos/` — the no-repeat list.
 4. `src/videos/dryly-template/README.md`, `beats.ts`, `Story.tsx`, `plates.tsx` — the working template.
-5. `assets/mascot.jpg` and `assets/STYLE_BOARD.jpg` with the `read` tool — look at both before drawing.
+5. `src/components/DrylyMascot.tsx` and `DRYLY_TOLD_STYLE.md` §5 — the mascot's exact SVG geometry.
+   **Never call `Read` on `.jpg` or `.png` files** (NVIDIA rejects image inputs); the sheet is verified by
+   script in §5.
 
 ## 1. Pick the story
 
@@ -17,10 +19,25 @@ complete, renderable episode, or stop and explain exactly what is broken.
   everyday object with a strange history.
 - **Never repeat** a topic in `topics.json` or any `src/videos/*` folder. If `AUTOPILOT_TOPIC` is set, use it.
 - Prefer a fact that is **visual**: geography, a structure, a cross-section, a route, a number that can be drawn.
-- Open on the absurd fact in one line. No “you won't believe”, no stacked rhetorical questions.
-- Research with `websearch`/`webfetch` (Wikipedia, Smithsonian, NPS, NOAA, NASA, Library of Congress, state
-  historical societies, newspaper archives). If a tool is unavailable, use stable, well-known pages and say so
-  in the facts table.
+- **Hook first, resolution last.** Sentence 1 is a one-line tension/stakes hook — danger, absurdity, money,
+  humiliation, a deadline, or an impossible problem. Do **not** summarise the story or name the twist.
+  Bad: “The 1904 Olympic marathon was won by a car.” Good: “In 1904, a marathoner staggered into the Olympic
+  stadium with a police escort and a story nobody believed.”
+- Research with `WebSearch`; never guess a URL and hand it to `WebFetch`. For exact dates, numbers and names,
+  query Wikipedia's public REST/MediaWiki API with Python or curl and a real User-Agent:
+
+  ```bash
+  UA="DrylyToldBot/1.0 (autopilot@users.noreply.github.com)"
+  curl -sS -H "User-Agent: $UA" \
+    "https://en.wikipedia.org/w/api.php?action=query&list=search&srsearch=1904%20Olympic%20marathon&format=json"
+  curl -sS -H "User-Agent: $UA" \
+    "https://en.wikipedia.org/w/api.php?action=query&prop=extracts&explaintext=1&titles=1904%20Summer%20Olympics&format=json"
+  ```
+
+  If curl is unavailable, use Python's `urllib.request` with the same `User-Agent` header.
+  Read the article extract, not the search snippet. Use Smithsonian, NPS, NOAA, NASA, Library of Congress,
+  state historical societies and newspaper archives only through a URL that `WebSearch` actually returned.
+  If a fact cannot be verified, cut it or say so in the facts table.
 
 ## 2. Write `SCRIPT.md` (repo root)
 
@@ -31,7 +48,14 @@ complete, renderable episode, or stop and explain exactly what is broken.
   words; never speed the narrator up.
 - **US units only**: miles, mph, feet/inches, °F, gallons, tons, dollars. A metric figure may appear once in
   parentheses. The narrator never says “kilometres”.
-- Deadpan and specific. One dry understatement. End with a callback to the opening fact.
+- **Sentence 1 = tension/stakes hook, not a summary.** Open one question: danger, absurdity, a countdown, an
+  impossible measurement, or a decision that cannot end well. Never reveal the twist, the culprit, or the final
+  outcome in sentence 1.
+- **Middle = mechanism.** The 8–12 beats explain how the twist works with visual evidence (numbers, route,
+  cross-section, receipt). Each beat adds one new fact; no beat restates the hook.
+- **Last line = dry callback.** Return to the opening image or phrase with the new information, deadpan.
+  No summary, no moral, no “and that's why”.
+- Deadpan and specific. One dry understatement is enough.
 
 ## 3. Voice + word timings
 
@@ -80,28 +104,24 @@ python templates/audio/mix.py
 }
 ```
 
-## 5. Look at the sheet before anything else (mandatory)
+## 5. Gate the sheet (mandatory, script-only)
 
 ```bash
 node scripts/contact_sheet.mjs <CompositionId> src/videos/<slug>/beats.ts 0.5
 python scripts/sheet_qa.py out/all_shots_sheet.jpg --beats <n>
+./node_modules/.bin/tsc --noEmit
 ```
 
-Then **open `out/all_shots_sheet.jpg` with the `read` tool** and judge every tile. Reject and fix if:
-
-- a headline or card text is clipped, or two text blocks collide;
-- the pinned card repeats the headline instead of adding a fact;
-- the mascot is missing, off-model, cropped, or sits on the caption band;
-- a label is unreadable at phone size;
-- a plate is not locked/orthographic, or the palette drifts;
-- the frame does not match the beat's line.
-
-Regenerate the sheet after every fix and look again. Never continue with a failing tile.
+- **Never call `Read` on `out/all_shots_sheet.jpg` or any `.jpg`/`.png`.** NVIDIA's content-safety screening
+  rejects image inputs; one image read crashes the run. Do not generate `diagnostic_*.jpg` stills either.
+- `sheet_qa.py` must print `PASS` and write `out/sheet_qa.json`. If it fails, fix the composition and rerun.
+- `./node_modules/.bin/tsc --noEmit` must be clean.
+- Do not continue with a failing gate. The workflow re-runs both checks; a red gate stops the publish.
 
 ## 6. Verify, then stop
 
 ```bash
-npx tsc --noEmit
+./node_modules/.bin/tsc --noEmit
 test -f audio/voice.wav && test -f audio/words.json && test -f audio/mix.wav
 test -f out/all_shots_sheet.jpg
 ```

@@ -8,6 +8,12 @@ generic `faceless-shorts` and `cartoon-3d-short` skill instructions wherever the
 Read this file and `DRYLY_TOLD_STYLE.md` before planning a shot. If a rule here conflicts with a habit from another
 skill, this file wins.
 
+> **Cloud-agent hard rule (NVIDIA endpoint):** never call `Read` on a `.jpg` or `.png`. The provider's
+> content-safety screening rejects image inputs and the autopilot run dies. Treat every image path
+> (`assets/*.jpg`, `out/all_shots_sheet.jpg`, stills) as a filename only. Verify visuals with
+> `python scripts/sheet_qa.py out/all_shots_sheet.jpg --beats <N>` and `./node_modules/.bin/tsc --noEmit`.
+> Never generate `diagnostic_*.jpg` frames.
+
 ---
 
 ## 0. The brand in one paragraph
@@ -21,7 +27,8 @@ A short is **50–58 seconds**, vertical 1080×1920 at 30 fps, US units, one nar
 
 ## 1. Core visual identity — 85% of every short
 
-This is the default look. It must match `assets/STYLE_BOARD.jpg` and `DRYLY_TOLD_STYLE.md`.
+This is the default look. It must match `assets/STYLE_BOARD.jpg` and `DRYLY_TOLD_STYLE.md` (path reference only;
+the cloud agent never `Read`s the image).
 
 | Role | Hex | Use |
 |---|---|---|
@@ -64,7 +71,8 @@ gradients as decoration, no unreadable 6 px labels, no duplicated caption layers
 
 ### 1.3 The mascot contract
 
-- Source of truth: `assets/mascot.jpg`. Exact 2D vector redraw only.
+- Source of truth: `assets/mascot.jpg` for a human, `src/components/DrylyMascot.tsx` for the cloud agent.
+  Exact 2D vector redraw only; never `Read` the image file.
 - Appears in **every** video, in at least five beats, reacting to the line being spoken:
   `deadpan` (default), `skeptical` (one brow, side-eye), `alarmed` (wide eyes, small O mouth),
   `explaining` (cap tilt, one hand up), `sipping` (mug), `smug` (tiny smirk), `exhausted` (flat stare, slow blink).
@@ -113,8 +121,11 @@ If a story has no geography/terrain/cross-section, **use zero 3D**. Do not inven
   Add the new topic to `topics.json` in the same commit.
 - **Facts first.** `SCRIPT.md` opens with a facts table and at least one reliable source URL per key claim.
   If a number cannot be sourced, cut it.
-- **Shape (beats):** cold-open hook (the absurd fact in one line) → place/time/scale → three escalating
+- **Shape (beats):** tension/stakes hook (one line, never the resolution) → place/time/scale → three escalating
   specifics → the turn or failure → the receipt (who documented it) → one dry callback. 8–12 beats.
+- **Hook law:** sentence 1 opens a question (danger, absurdity, money, humiliation, a deadline, an impossible
+  problem). It never summarises the twist or the outcome. The middle beats explain the mechanism; the last line
+  is a dry callback, not a recap.
 - **Length:** 50–58 s. At the channel voice (~2.65 words/s) that is **130–155 spoken words**. Run
   `python make_voice.py SCRIPT.md --dry-run` before synthesising; trim words, never speed up the narrator.
 - **US units, always.** Miles, miles per hour, feet and inches, °F, gallons, tons, dollars. A metric figure may
@@ -174,21 +185,26 @@ One permanent narrator for every episode. See `make_voice.py`.
 
 ---
 
-## 7. QA — look at the sheet before any render
+## 7. QA — gate the sheet, never read pixels
 
-- **No local video renders.** Only stills for review: one JPEG per beat plus diagnostic frames.
-  Keep TEMP/TMP on `E:` so Remotion bundles never fill `C:`:
+- **Cloud-agent rule:** never call `Read` on a `.jpg` or `.png` — not the style board, not the mascot reference,
+  not `out/all_shots_sheet.jpg`, not a still. NVIDIA rejects image inputs with content-safety screening and the
+  run crashes. Do not generate `diagnostic_*.jpg` frames.
+- Keep TEMP/TMP on `E:` so Remotion bundles never fill `C:`:
   `$env:TEMP='E:\shorts-studio\tmp\remotion-tmp'; $env:TMP=$env:TEMP`.
-- Before any cloud render, produce and **actually inspect** `out/all_shots_sheet.jpg`:
-  one middle frame per beat, labelled with beat id and frame range.
-  ```powershell
-  node scripts/stills.mjs <CompositionId> out/sheet_ <middle frame of every beat> 0.5
-  node scripts/contact_sheet.mjs <CompositionId>
+- Before any cloud render, produce `out/all_shots_sheet.jpg` (one middle frame per beat, labelled with beat id
+  and frame range) and verify it programmatically:
+
+  ```bash
+  node scripts/contact_sheet.mjs <CompositionId> src/videos/<slug>/beats.ts 0.5
+  python scripts/sheet_qa.py out/all_shots_sheet.jpg --beats <N>
+  ./node_modules/.bin/tsc --noEmit
   ```
-- Reject the sheet if any of these are true: a camera is inside geometry; a character is cut by the frame edge;
-  the mascot is missing or off-model; captions collide with the face; a 3D beat uses a roaming/perspective
-  camera; the palette drifts; a label is unreadable at phone size; the story beat does not match the frame.
-- Fix, regenerate the sheet, look again. A second look is part of the fix, not extra budget.
+
+  `sheet_qa.py` checks the tile count, brightness/contrast spread, colour drift and writes `out/sheet_qa.json`.
+  A failing gate is a red render: fix the composition and rerun both checks. Do not add extra stills to
+  “check” a tile.
+- A human may open `out/all_shots_sheet.jpg` locally; the cloud agent must not.
 - QA the captioned final (`final_captions.mp4`), not the cloud download and not stills:
   frame count, duration, resolution, audio stream, loudness/peak, caption sync, last-frame silence.
 
@@ -215,7 +231,7 @@ Never commit rendered MP4s, `out/`, `audio/*.wav` (except the 10 s reference), o
 
 - picks a fresh true US story with `opencode run` and the NVIDIA endpoint (`NVIDIA_API_KEY`),
 - generates `SCRIPT.md`, `audio/voice.wav`, `audio/words.json`, `audio/mix.wav` and a new composition,
-- inspects `out/all_shots_sheet.jpg`, commits and pushes,
+- gates `out/all_shots_sheet.jpg` with `sheet_qa.py` + `tsc --noEmit`, commits and pushes,
 - renders through Coldframe (`--chunks 20`), muxes audio, burns captions,
 - publishes a GitHub Release and POSTs the JSON to `MAKE_WEBHOOK_URL`.
 
@@ -231,5 +247,6 @@ must stop before publishing if QA fails. Manual test: **Actions → auto short �
 3. Copy the current template into `src/videos/<name>/`, write the beat plan, register the composition in `src/Root.tsx`.
 4. Build the 2D editorial world + mascot reactions; add the single 3D evidence beat if the story needs it.
 5. `python templates/audio/mix.py` → `audio/mix.wav` with the 0.5 s fade-out.
-6. Generate stills → inspect `out/all_shots_sheet.jpg` → fix → commit/push → Coldframe 20 → mux → captions → QA.
+6. Generate the sheet → run `sheet_qa.py` + `./node_modules/.bin/tsc --noEmit` → fix → commit/push →
+   Coldframe 20 → mux → captions → QA.
 7. Release + webhook.

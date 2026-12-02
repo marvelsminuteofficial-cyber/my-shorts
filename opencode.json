@@ -14,7 +14,7 @@
           "name": "Kimi K3.1 Pro (NVIDIA)",
           "limit": { "context": 1048576, "output": 65536 },
           "options": {
-            "reasoningEffort": "max"
+            "reasoningEffort": "high"
           },
           "variants": {
             "high": { "reasoningEffort": "high" },
