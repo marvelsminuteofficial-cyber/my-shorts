@@ -4,6 +4,7 @@ import { MascotSheet } from "./components/MascotSheet";
 import { MolassesShort } from "./videos/short1/Molasses";
 import { TOTAL } from "./videos/short1/mstory";
 import { DrylyStory, DRYLY_VIDEO } from "./videos/dryly-template/Story";
+import { DrylyStory as PeigneurStory, DRYLY_VIDEO as PEIGNEUR_VIDEO } from "./videos/lake-peigneur/Story";
 
 export const RemotionRoot: React.FC = () => {
   return (
@@ -46,6 +47,15 @@ export const RemotionRoot: React.FC = () => {
         fps={DRYLY_VIDEO.fps}
         width={DRYLY_VIDEO.width}
         height={DRYLY_VIDEO.height}
+      />
+      {/* Lake Peigneur, 1980: the lake that drained backwards into a salt mine. */}
+      <Composition
+        id="LakePeigneur"
+        component={PeigneurStory}
+        durationInFrames={PEIGNEUR_VIDEO.durationInFrames}
+        fps={PEIGNEUR_VIDEO.fps}
+        width={PEIGNEUR_VIDEO.width}
+        height={PEIGNEUR_VIDEO.height}
       />
     </>
   );

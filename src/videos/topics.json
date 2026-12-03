@@ -15,6 +15,13 @@
       "composition": "BridgeShort",
       "title": "The Bridge That Fell for a Song",
       "date": "2026-10-31"
+    },
+    {
+      "slug": "lake-peigneur",
+      "folder": "src/videos/lake-peigneur",
+      "composition": "LakePeigneur",
+      "title": "The Day a Lake Drained Backwards Into a Salt Mine",
+      "date": "2026-12-03"
     }
   ]
 }

@@ -1,94 +1,51 @@
-# SCRIPT.md — Short 1: "Slow as Molasses"
+# Dryly Told — The Day a Lake Drained Backwards Into a Salt Mine
 
-Working title: **Slow as Molasses** (alt: "The Tank That Was Too Thin").
-Style: `cartoon-3d-short` — flat bean-head characters in a painted 3D Boston, 1919.
-Target: 55-70 s, ~2.8 words/s (permanent channel narrator, `make_voice.py`), no captions, English, one steady voice tone.
+## Facts
 
----
+| Claim | Value | Source URL |
+|---|---|---|
+| Date and place | November 20, 1980, Lake Peigneur, near Jefferson Island, Iberia Parish, Louisiana | https://en.wikipedia.org/wiki/Lake_Peigneur |
+| Lake depth before / after | 10 ft before; ~200 ft after (deepest lake in Louisiana) | https://en.wikipedia.org/wiki/Lake_Peigneur |
+| Rig and contractor | Oil rig contracted by Texaco, drilling on Jefferson Island | https://en.wikipedia.org/wiki/Lake_Peigneur |
+| What was pierced | Diamond Crystal Salt Company mine, in operation since 1919, levels up to 1,500 ft below the surface; the hole opened into the worked-out 1,300-ft level | https://en.wikipedia.org/wiki/Lake_Peigneur |
+| Drill detail | 14-inch drill assembly became stuck at 1,228 ft, about 2.5 hours before the rig tilted | https://en.wikipedia.org/wiki/Lake_Peigneur |
+| Mechanism | Lake water dissolved the salt pillars left to support the mine tunnels; tunnels collapsed, hole widened | https://en.wikipedia.org/wiki/Lake_Peigneur |
+| Swallowed | Drilling platform, 11 barges, a tugboat, many trees, 65 acres of terrain, much of Jefferson Island | https://en.wikipedia.org/wiki/Lake_Peigneur |
+| Escape | All 55 employees in the mine escaped via the only elevator after the mine electrician sounded the alarm; no human deaths (three dogs reported killed) | https://en.wikipedia.org/wiki/Lake_Peigneur |
+| Reversal | Delcambre Canal flow reversed; Gulf water refilled the lakebed over a ~164 ft temporary waterfall (tallest in Louisiana) for a few days; air erupted as 400-ft geysers through the mineshafts | https://en.wikipedia.org/wiki/Lake_Peigneur |
+| Barges | Nine of the eleven sunken barges refloated days later | https://en.wikipedia.org/wiki/Lake_Peigneur |
+| Settlement | In 1983 Texaco and drilling contractor Wilson Brothers paid $32 million to Diamond Crystal; plus $12.8 million total to Live Oak Gardens | https://en.wikipedia.org/wiki/Lake_Peigneur |
+| Blame | MSHA's 1981 report documented the disaster but could not determine whether Texaco drilled in the wrong place or the mine's maps were inaccurate | https://en.wikipedia.org/wiki/Lake_Peigneur |
 
-## Facts (verified 2026-11-27)
-
-| Fact | Value |
-|---|---|
-| Date / time | 15 January 1919, ~12:30 pm |
-| Place | Purity Distilling Co., 529 Commercial Street, North End, Boston |
-| Tank | 50 ft (15 m) tall, 90 ft (27 m) diameter, built 1915 |
-| Contents | 2.3 million US gal (8,700 m³) ≈ 12,000 t of molasses (density 1.4 t/m³, 40 % denser than water) |
-| Wave | up to 25 ft (8 m) at its peak, ~35 mph (56 km/h) |
-| Toll | 21 dead, ~150 injured |
-| Weather | rose from 2 °F (−17 °C) to 41 °F (5 °C) in a day; warm molasses delivered by ship the day before |
-| Tank condition | leaked from the first fill in 1915; painted brown to hide the leaks; groaned when filled; filled to capacity only 8 times |
-| Who signed off | Arthur Jell, USIA treasurer, no architectural or engineering training; skipped the water leak test |
-| Steel | half as thick as it should have been even by 1919 standards (2014 engineering analysis); lacked manganese, so brittle; cracks started at rivet holes; failure at a manhole cover near the base |
-| Failure mode | vertical split (hoop stress), rivets shot out "like machine-gun fire"; a tank panel knocked out a support of the Boston Elevated Railway; a streetcar tipped; a truck was thrown into the harbour |
-| Cleanup | ~2 weeks, hundreds of workers, salt water from a fireboat, sand; harbour brown until summer; molasses tracked into subways, trains, phone handsets |
-| Lawsuit | 119 residents, class action; USIA blamed anarchists; court investigator Hugh W. Ogden found USIA responsible after 3 years; $628,000 paid (~$11.7 M today), ~$7,000 per victim |
-| Aftermath | Massachusetts (and other states) began requiring licensed architects and civil engineers to oversee such structures |
-| Today | Langone Park: Little League diamond, playground, bocce courts; the tank's concrete base still sits ~20 in (51 cm) under the diamond; smell of molasses reported on hot days for decades |
-
-**Physics (one idea):** hoop stress in a thin-walled cylinder, σ = p·r/t. Bottom pressure = ρgh ≈ 1.4 × 9.81 × 15
-≈ 206 kPa ≈ 2 atm. With r = 13.7 m and t = 6 mm, σ ≈ 470 MPa — far past the yield of 1919 mild steel (~250 MPa).
-Hoop stress is twice the axial stress, so a cylinder always splits **lengthwise**.
-
-**Everyday analogy:** a sausage splits along its length, never across. A tank is a ring of steel holding a column
-of liquid; cut the wall in half and you double the stress.
-
-**Sources**
-- Wikipedia, "Great Molasses Flood" (accessed 2026-11-27): tank dimensions, 2.3 M gal, 8 m / 56 km/h, 21 dead /
-  150 injured, weather, leaks, Jell, lawsuit, $628,000, Langone Park.
-- Puleo, Stephen, *Dark Tide: The Great Boston Molasses Flood of 1919* (Beacon Press, 2004) — narrative, Prohibition
-  race, "painted brown", groaning, rivets.
-- Jabr, Ferris, "The Science of the Great Molasses Flood", *Scientific American*, 17 July 2013 — non-Newtonian
-  behaviour, 25 ft peak.
-- Mayville, Ronald, "The Great Boston Molasses Tank Failure of 1919" (2014) — steel half the required thickness,
-  hoop-stress analysis.
-- Schworm, Peter, *Boston Globe*, 15 Jan 2015 — steel lacked manganese, brittle.
-- Harvard SEAS study (2016) — cold-syrup scale model, credibility of the reported speed, thickening as it cooled.
-
----
+Note: the lake name "Peigneur" appears only in on-screen text and metadata, never in the voice script, so the
+narrator never has to guess the pronunciation. "Delcambre" is likewise kept out of the voice.
 
 ## Voice script
 
-Hook:
-In nineteen nineteen, a wall of molasses moved through Boston at fifty-six kilometres an hour. Twenty-one people died.
+In November 1980, an oil rig stood on a Louisiana lake ten feet deep.
+A salt mine ran 1,300 feet underneath it.
+Nobody had checked one against the other.
+At 1,228 feet, Texaco's fourteen-inch drill bit jammed, then broke into the mine.
+The lake found the hole.
+Water dissolved the salt pillars, and the breach grew.
+The whirlpool swallowed the rig, eleven barges, a tugboat, and 65 acres of the island.
+Meanwhile, all 55 miners climbed out through the only elevator.
+Then the canal that emptied the lake into the Gulf reversed direction.
+For days, 164-foot waterfalls poured backwards into the empty bed.
+Nine of the eleven sunken barges later popped back up.
+Today the lake is 200 feet deep, Louisiana's deepest.
+Texaco paid 32 million dollars in 1983.
+Ten feet of water. Nobody thought to check.
 
-Setting:
-The North End, January. A steel tank held two point three million gallons. Its walls were half as thick as they should have been, and it had leaked since the day it was built. The man in charge had no engineering training.
+## Beat plan (30 fps, one layers plate, no second 3D beat)
 
-Snap:
-On the fourteenth, the temperature jumped twenty-two degrees. At half past twelve the tank split, and the rivets flew like machine-gun fire.
-
-Wave:
-Twelve thousand tonnes of syrup, forty percent heavier than water, eight metres high, knocked out the elevated railway.
-
-Deadpan:
-Luckily, the company had fixed the leaks. Unfortunately, they had fixed them with paint.
-
-Explanation:
-A tank is a ring of steel holding a column of liquid. Cutting the wall in half doubles the stress, so it split like a sausage, never across.
-
-Consequence:
-One hundred and nineteen residents sued. A court investigator blamed the company, which paid six hundred and twenty-eight thousand dollars.
-
-Callback:
-The site is a Little League field now. Slow as molasses, except once.
-
----
-
-## Shot plan notes (for step 4, not final)
-
-- Hook: aerial push-in over the waterfront tank, 1919 skyline, tank casting a long shadow. Ends on the wave
-  breaking against the El structure.
-- Setting: street level, dockworkers rolling barrels; the tank looming over three-storey brick houses; a
-  Prohibition-era detail (saloon door / newspaper) without any caption.
-- Action: the tank from below, rivet seam in close-up, a brown drip down the paint; a worker's hand touching it.
-- Snap: interior of the tank wall, the seam tearing; rivets firing; the El support folding; a streetcar tipping.
-- Wave: 8 m wall of molasses down Commercial Street, people running uphill (Copp's Hill), a truck lifted.
-- Explanation: a cutaway of the tank as a ring of steel, arrows outward; then the sausage split. Same shot
-  language as the swing analogy in the bridge short: one clear object, no labels.
-- Consequence: a courtroom, the court investigator's gavel, a licence certificate on a wall (no text).
-- Callback: the same street in 2026, kids on a Little League diamond, the tank's base half a metre down; final
-  frame on the plaque-less grass, warm evening light.
-
-Characters (ours): a tank foreman, a boy on Copp's Hill, a firefighter from Engine 31, a court investigator. No real
-victim is depicted; the 21 deaths stay off-screen.
+1. hook — rig on a ten-foot lake, the number 10 circled (alarmed)
+2. card — the mine below; surveys never cross-checked (skeptical)
+3. card — the bit jams at 1,228 ft; the rig tilts 2.5 hours later (deadpan)
+4. layers — cross-section: water above, salt dome, mine levels at 1,300 ft (mascot hidden)
+5. polaroid — the whirlpool takes rig, barges, tugboat, 65 acres (alarmed, holds the polaroid)
+6. quote — the electrician's alarm; all 55 men out the one elevator (smug)
+7. card — the canal runs backwards; 164 ft of waterfall (explaining)
+8. receipt — nine of eleven barges refloat (exhausted)
+9. card — the $32M settlement; the lake is 200 ft deep now (deadpan)
+10. callback — ten feet of water, nobody thought to check; 1,300 FEET. ONE HOLE. (sipping, mug)
