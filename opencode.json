@@ -23,7 +23,13 @@
         },
         "z-ai/glm-5.3-flash": {
           "name": "GLM-5.3-Flash (NVIDIA)",
-          "limit": { "context": 1000000, "output": 131072 }
+          "limit": { "context": 1000000, "output": 131072 },
+          "options": {
+            "reasoningEffort": "medium"
+          },
+          "variants": {
+            "medium": { "reasoningEffort": "medium" }
+          }
         },
         "deepseek-ai/deepseek-v3.1": {
           "name": "DeepSeek V3.1 (NVIDIA)",

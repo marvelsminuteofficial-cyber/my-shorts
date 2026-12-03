@@ -155,11 +155,10 @@ jobs:
           set -euo pipefail
 
           PROMPT="$(cat .github/prompts/auto_short.md)"
-          PRIMARY="nvidia/moonshotai/kimi-k3.1-pro"
-          FALLBACK="nvidia/z-ai/glm-5.3-flash"
+          MODEL="nvidia/z-ai/glm-5.3-flash"
           ATTEMPTS=2
           SLEEP=30
-          ATTEMPT_TIMEOUT=45m
+          ATTEMPT_TIMEOUT=90m
 
           reset_workspace() {
             # Each attempt starts from a clean checkout. This drops a half-written SCRIPT.md, a partial
@@ -217,18 +216,11 @@ jobs:
             return 1
           }
 
-          if try_model "$PRIMARY"; then
+          if try_model "$MODEL"; then
             exit 0
           fi
 
-          echo "::warning::$PRIMARY failed after $ATTEMPTS attempts; falling back to $FALLBACK"
-          reset_workspace
-
-          if try_model "$FALLBACK"; then
-            exit 0
-          fi
-
-          echo "::error::Both $PRIMARY and $FALLBACK failed after $ATTEMPTS attempts each; .autopilot/meta.json was not created."
+          echo "::error::$MODEL failed after $ATTEMPTS attempts; .autopilot/meta.json was not created."
           exit 1
 
       - name: Read the contract
