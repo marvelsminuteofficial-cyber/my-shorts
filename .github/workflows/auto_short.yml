@@ -65,7 +65,7 @@ jobs:
     name: write episode
     if: ${{ !(github.event_name == 'workflow_dispatch' && inputs.ping_only == true) }}
     runs-on: ubuntu-latest
-    timeout-minutes: 250
+    timeout-minutes: 280
     outputs:
       sha: ${{ steps.push.outputs.sha }}
       slug: ${{ steps.meta.outputs.slug }}
@@ -149,7 +149,7 @@ jobs:
 
       - name: Write the episode
         id: write
-        timeout-minutes: 210
+        timeout-minutes: 250
         continue-on-error: false
         run: |
           set -euo pipefail
@@ -158,7 +158,7 @@ jobs:
           MODEL="nvidia/z-ai/glm-5.3-flash"
           ATTEMPTS=2
           SLEEP=30
-          ATTEMPT_TIMEOUT=90m
+          ATTEMPT_TIMEOUT=120m
 
           reset_workspace() {
             # Each attempt starts from a clean checkout. This drops a half-written SCRIPT.md, a partial

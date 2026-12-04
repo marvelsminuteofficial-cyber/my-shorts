@@ -6,10 +6,9 @@ complete, renderable episode, or stop and explain exactly what is broken.
 ## Read these first (mandatory)
 
 1. `AGENTS.md` — permanent rules. They win over every skill or habit.
-2. `DRYLY_TOLD_STYLE.md` — the visual bible.
+2. `DRYLY_TOLD_STYLE.md` — the Dark Studio Explainer visual bible.
 3. `src/videos/topics.json` and the folder names in `src/videos/` — the no-repeat list.
-4. `src/videos/dryly-template/README.md`, `beats.ts`, `Story.tsx`, `plates.tsx` — the working template.
-5. `src/components/DrylyMascot.tsx` and `DRYLY_TOLD_STYLE.md` §5 — the mascot's exact SVG geometry.
+4. `src/videos/dryly-template/README.md`, `beats.ts`, `Story.tsx` and `scenes/` — the working template.
    **Never call `Read` on `.jpg` or `.png` files** (NVIDIA rejects image inputs); the sheet is verified by
    script in §5.
 
@@ -46,13 +45,15 @@ complete, renderable episode, or stop and explain exactly what is broken.
   stops at the next `##`). One sentence per line.
 - **130–155 spoken words** (≈2.65 words/s → 50–58 s). Run `python make_voice.py SCRIPT.md --dry-run` and trim
   words; never speed the narrator up.
+- **Fifth-grade English.** Short sentences, concrete nouns, zero textbook jargon. If a ten-year-old would not
+  follow the line, rewrite it.
 - **US units only**: miles, mph, feet/inches, °F, gallons, tons, dollars. A metric figure may appear once in
   parentheses. The narrator never says “kilometres”.
 - **Sentence 1 = tension/stakes hook, not a summary.** Open one question: danger, absurdity, a countdown, an
   impossible measurement, or a decision that cannot end well. Never reveal the twist, the culprit, or the final
   outcome in sentence 1.
-- **Middle = mechanism.** The 8–12 beats explain how the twist works with visual evidence (numbers, route,
-  cross-section, receipt). Each beat adds one new fact; no beat restates the hook.
+- **Middle = mechanism.** The 8–12 beats explain how the twist works with visual evidence (route, depth,
+  blueprint, cutaway). Each beat adds one new fact; no beat restates the hook.
 - **Last line = dry callback.** Return to the opening image or phrase with the new information, deadpan.
   No summary, no moral, no “and that's why”.
 - Deadpan and specific. One dry understatement is enough.
@@ -74,12 +75,17 @@ cp -r src/videos/dryly-template src/videos/<slug>
 
 - Replace **every** demo value in `src/videos/<slug>/beats.ts`: 8–12 beats, `from`/`to` in frames at 30 fps,
   total 1500–1740 frames (50–58 s).
-- Keep the `DrylyStory` structure. The mascot (`src/components/DrylyMascot.tsx`) appears in **5+ beats** and
-  never in the 3D plate.
-- Never repeat the headline inside the pinned card. `body`, `number`, `unit` and `labels` must add a new fact;
-  if the card only makes sense by restating the headline, rewrite the card or split the beat.
-- At most **one** `atlas` / `cutaway` / `layers` beat (180–270 frames), and only when the story is genuinely
-  about geography, terrain, a building or a cross-section. Zero is fine.
+- Every beat must be a live scene: `scene` is one of `globe`, `layers`, `blueprint`, `cutaway`, and `camera` is
+  one of `orbit`, `dive`, `iso`, `zoom`. **Zero static text or number cards.**
+- Alternate the four styles; never use the same style three beats in a row. Every beat must have continuous
+  camera movement and continuous secondary animation (the scenes already provide both — keep the beats inside
+  the template's `Story.tsx` structure).
+- Fill `headline`, `body`, `labels`, `accent` for every beat. `body` must add a new fact, never repeat the
+  headline; `beats.ts` throws if it does.
+- `globe` beats need 2–4 real `pins` in draw order (`label`, `lat`, `lon`). `blueprint` beats pick a
+  `mechanism` (`gears` or `piston`). `layers` and `cutaway` need no extra data.
+- Keep `multisampling={2}`, `THREE.Fog` and the additive glow. Do not add a `lensblur` pass or heavy
+  postprocessing.
 - No captions, no lower-third text and no audio inside the composition. Captions are burned later.
 - Update `src/videos/<slug>/meta.json`: `slug`, `composition` (unique PascalCase id), `title`, `description`,
   `topic`, `created` (today), `beats`.

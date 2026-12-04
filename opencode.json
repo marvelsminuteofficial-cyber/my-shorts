@@ -25,10 +25,10 @@
           "name": "GLM-5.3-Flash (NVIDIA)",
           "limit": { "context": 1000000, "output": 131072 },
           "options": {
-            "reasoningEffort": "medium"
+            "reasoningEffort": "high"
           },
           "variants": {
-            "medium": { "reasoningEffort": "medium" }
+            "high": { "reasoningEffort": "high" }
           }
         },
         "deepseek-ai/deepseek-v3.1": {

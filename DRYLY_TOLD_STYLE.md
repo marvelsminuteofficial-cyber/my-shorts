@@ -1,42 +1,42 @@
-# DRYLY TOLD — style bible
+# DRYLY TOLD — style bible (Dark Studio Explainer)
 
-The single visual and tonal reference for every short. Pair this with `assets/STYLE_BOARD.jpg` and
-`assets/mascot.jpg`. If a frame does not look like it belongs on that style board, it is wrong.
+The single visual and tonal reference for every short. If a frame does not look like it belongs in the same
+documentary as the last one, it is wrong. The cloud agent never `Read`s image files; this document and the
+template source are the reference.
 
 ---
 
 ## 1. The one-sentence look
 
-**A bored fact-checker's evidence board came to life:** warm cream paper, plum ink, red pins and dashed routes,
-polaroids and stamps, with a navy-cap deadpan mascot reacting — and, only when the story needs a map or a
-cross-section, one clean low-poly atlas or cutaway in the same palette.
+**A dark studio documentary that builds the fact in front of you:** a deep-space navy field, glowing cyan
+data, warm amber routes, alert coral failures — a dot-matrix Earth, a cut-open planet, a moving blueprint, or a
+doll-house building, always with a camera that glides and a mechanism that keeps running.
 
-Tone: dry, precise, quietly funny. The facts are the joke. The mascot is the audience's poker face.
+Tone: dry, precise, quietly funny. The facts are the joke. The visuals are evidence, not decoration.
 
 ---
 
 ## 2. Palette
 
-| Swatch | Hex | Name | Share | Notes |
+| Swatch | Hex | Name | Share | Use |
 |---|---|---|---|---|
-| ▢ | `#F5EFE6` | warm cream paper | ~55% | background, cards, polaroid borders |
-| ▣ | `#241726` | dark plum ink | ~25% | linework, type, mascot outline, silhouettes |
-| ▣ | `#D94E41` | editorial red | ~8% | pins, routes, stamps, one alarm accent |
-| ▣ | `#2E6F73` | muted teal | ~7% | secondary arrows, water, factual labels |
-| ▣ | `#E8A838` | mustard gold | ~5% | caption keyword, highlighter, small seals |
-| ▢ | `#C9A46A` | cork | support | evidence board only |
-| ▢ | `#E8D8B8` | manila | support | folders, secondary paper |
-| ▢ | `#FFFDF8` | chalk white | support | polaroid photo area, paper highlights |
+| ▣ | `#070B14` | deep space navy | ~60% | base field, fog, negative space |
+| ▣ | `#0B1424` | raised studio panel | ~15% | plinths, panels, scrims |
+| ▣ | `#38BDF8` | glowing cyan | ~14% | data, edges, water, atmosphere, secondary highlights |
+| ▣ | `#F59E0B` | warm amber | ~7% | routes, pins, mechanism highlight, active caption word |
+| ▣ | `#EF4444` | alert coral | ~3% | heat, failure, danger, the one alarm |
+| ▢ | `#F8FAFC` | studio white | type | headlines, chips, captions |
+| ▢ | `#94A7C4` | muted blue-grey | body copy, kickers, labels |
 
 Rules:
 
-- Red is the loudest colour and is **rationed**: one red element per composition area, plus the caption never
-  uses red. If two reds fight, one becomes plum.
-- Teal is the quiet counter-voice: water, “before” arrows, secondary facts.
-- Gold is a marker, not a fill: keyword, underline, small circled number. Never large gold panels.
-- No colour outside this table except skin/cream in the mascot (#FBF6DC highlight, #EFE7C8 shade) and
-  photographic colours inside a polaroid, which are desaturated and warm.
-- Shadows are plum hatching at 15–30% opacity, never grey or black.
+- The base is **always** `#070B14`. Every style shares it so four visual languages read as one film.
+- Cyan is the voice of data and structure; amber is the voice of motion and consequence; coral is rationed to
+  the actual failure or danger. One coral event per beat at most.
+- No cream paper, plum ink, cork, manila, mustard gold, or mascot palette anywhere. Those are retired.
+- No pure black fills. Shadows are the base colour, darkened.
+- Glow is additive light on emissive geometry (points, sprites, emissive materials). Never a heavy lens blur.
+- Gradients are allowed only as atmosphere: sky, scrims, vignette, scan bands. Never as a decorative panel fill.
 
 ---
 
@@ -44,280 +44,184 @@ Rules:
 
 ```
 ┌──────────────────────────────┐  y=0
-│  editorial margin 64 px      │
-│  ┌────────────────────────┐  │  y=64
-│  │  label strip / kicker  │  │
-│  │                        │  │
-│  │      MAIN EVIDENCE     │  │  y=220 … 1180
-│  │      (card / map /     │  │
-│  │       polaroid / 3D)   │  │
-│  │                        │  │
-│  │   mascot lower corner  │  │  y=980 … 1380
-│  ├────────────────────────┤  │
-│  │  CAPTION ZONE          │  │  y=1400 … 1620
-│  │  one line, 2–4 words   │  │
-│  └────────────────────────┘  │
-│  source / episode mark       │  y=1760
+│  studio frame / registration │  y=26
+│  kicker + headline           │  y=92 … 520
+│                              │
+│        LIVE SCENE            │  y=520 … 1180
+│   (globe / layers / sheet /  │
+│    cutaway, full bleed)      │
+│                              │
+│  burned caption band         │  y≈1230 … 1380
+│  evidence chips              │  y≈1420 … 1480
+│  footer / source / scene id  │  y≈1860
 └──────────────────────────────┘  y=1920
 ```
 
-- Side margins ≥ 64 px; top ≥ 64 px; keep platform UI (right rail, bottom 280 px) free of critical content.
-- Caption baseline sits around y = 1560; cap height 58–74 px; max width 88%.
-- Mascot in a corner: head 22–32% of frame height, anchored left or right, shoulders cropped by the frame.
-  Reaction close-up: head 55–70% of frame height, centred slightly off-axis, captions still clear.
-- Main evidence panel occupies 60–75% of the width; unused space is paper, not clutter.
-- Registration crosshairs and thin border rules sit at 32 px from the edge, like a print proof.
+- Side margins 72 px; the frame rule sits 26 px from the edge.
+- Headline block is top-left, max width 936 px, 3 lines maximum.
+- The scene is **full-bleed** behind the type; scrims (not boxes) keep the top and bottom readable.
+- Captions are burned later at `MarginV 620`; the composition draws no captions and no lower-third dialogue.
+- Labels are horizontal chips, never rotated, never smaller than 18 px at 1080 wide.
+- Keep the bottom 120 px free of critical content for platform UI.
 
 ---
 
-## 4. 2D construction recipes
+## 4. The four visual languages
 
-### 4.1 Paper base
+Every beat is one of these four. All four are live Remotion + Three.js (Blueprint is a live vector sheet),
+all four use the same palette, and all four keep moving. No static text cards, no number-on-paper cards.
 
-1. Fill `#F5EFE6`.
-2. Add a procedural grain: per-pixel noise ±3–5%, blurred 0.6 px, multiplied. Add 2–3 faint long fibres
-   (1 px, 4% opacity) and a barely visible warm blotch at 2–3% opacity.
-3. Optional deckle edge: a 2–3 px irregular cream border, no drop shadow.
-4. No vignette. No radial gradient. No “cinematic” colour grade.
+### 4.1 Globe Arcs
 
-### 4.2 Ink line
+- A dot-matrix Earth: 2,000–3,000 points on a Fibonacci sphere, ocean dim cyan, land bright cyan, additive.
+- Starfield shell behind it, a cyan atmosphere halo, a thin scanning ring.
+- 2–4 pins in amber; consecutive pins are joined by quadratic Bézier arcs that draw on and carry a comet.
+- Globe rotation ~0.2 rad/s; camera orbits at radius ~5.7 with a slow tighten; never a still frame.
+- Use for geography, origin, distance, routes and consequence. Pins must be real places in the story.
 
-- Colour `#241726`, never `#000`.
-- Variable width: 5–7 px outer contour at 1080 wide, 2–3 px interior detail, 1–2 px hatching.
-- Ends rounded, joins rounded. Slight wobble (±0.5 px) so it reads hand-inked, not CAD.
-- Shading is hatching or a flat plum tint at 18%; no soft gradients, no inner glow.
-- Every object gets an ink outline, including paper cards and polaroids.
+### 4.2 Deep Layers
 
-### 4.3 Polaroid
+- A 4-unit cross-section block: topsoil, clay, navy rock, glowing coral hot rock; a tiny house and trees on top.
+- A drill line pushes down through the beat; the camera dives with the tip and the FOV tightens (46° → 32°).
+- Sparks climb the hole; the hot layer pulses; edge lines stay cyan and technical.
+- Use for ground, heat, depth, tunnels, aquifers, anything under the surface.
+- The drill must reach a new layer before the beat ends; the camera never leaves the block.
 
-- White border `#FFFDF8`, 18 px sides, 54 px bottom; 3 px plum outline; corner radius 3 px (almost square).
-- Photo area: desaturated warm image or a flat 2–3 colour illustration; add a faint horizontal sheen at 4%.
-- Hand-written caption in the bottom border, plum, 26–30 px, slightly rotated (−2° to +2°).
-- Tape: two manila strips at 35% opacity, rotated ±8°, or one red pin at the top centre.
-- It may be pinned to the board, held by the mascot, or slid in from the frame edge.
+### 4.3 Blueprint
 
-### 4.4 Red push-pin
+- `#06182B` sheet, 30 px fine grid + 150 px major grid, pale `#BFE9FF` line work.
+- Dimension lines with real arrowheads, a dashed amber reference axis, mono callouts, a title block.
+- The mechanism actually moves: meshing gears, a stroking piston, a turning valve, a live readout.
+- The sheet drifts under a slow push (1.04 → 1.115) and a scan band crosses it.
+- Use for rules, timing, engineering, cause and effect, “how it was supposed to work”.
 
-- Head: circle 26–34 px, `#D94E41` with a 4 px plum outline and a small white specular dot at 10 o'clock.
-- Neck: 8 px stem, 10 px long; tiny plum shadow ellipse under the head.
-- Pin drop: 4–6 frames, ease-in, 1-frame overshoot of 1.5 px, tiny paper bounce. No big spring.
+### 4.4 Iso Cutaway
 
-### 4.5 Dashed route
-
-- Stroke `#D94E41`, 7 px, dash 16/12, rounded caps, slight hand wobble.
-- Draw-on animation over 12–20 frames, left to right or origin to destination.
-- Arrowhead: two 18 px strokes at 35°, not a filled triangle.
-- Teal is used for the “actual” or “before” route when red is the claim/legend.
-
-### 4.6 Rubber stamp
-
-- Rotated −8° to +6°, 4–5 px outline, slightly broken ink (mask 3–5% noise).
-- Text: heavy sans, uppercase, letter-spaced; “TRUE”, “VERIFIED”, “CASE CLOSED”, “PAID”, “DENIED”.
-- Press animation: scale 1.12 → 1.0 in 3 frames, 1-frame paper squash, small dust puff (3 dots).
-- One stamp per short, at the receipt or final button. Not decoration on every card.
-
-### 4.7 Evidence board / corkboard
-
-- Cork `#C9A46A` with 2–4% speckle, 1 px darker fibres, thin plum frame.
-- Cards are manila `#E8D8B8` or cream, pinned at corners, slightly rotated (±3°).
-- Red string connects 2–4 pins, 3 px, slack curve (quadratic), sag 8–16 px.
-- Keep the board readable: max 5 cards, max 6 labels, one focal card.
-
-### 4.8 Labels and kickers
-
-- Kicker strip: plum rectangle, cream uppercase text, 28–34 px, letter-spacing 2 px. Sits above the subject.
-- Fact label: cream card, 3 px plum outline, 24–30 px text, one gold underline for the key number.
-- Date chips: manila tab with a punched hole, plum mono text; never a rounded pill.
-- Source line: 22–26 px mono, 70% plum, bottom-left, e.g. `SOURCE: NATIONAL ARCHIVES, 1919`.
-
-### 4.9 Copy hierarchy — say it once
-
-- The headline above the panel states the beat's claim. The pinned card underneath is a **second read**:
-  evidence, a number, a quote, or the consequence.
-- **Never repeat the headline inside the pinned card** — not the whole line, not a long phrase from it, not the
-  same words split across a label and a big number. The viewer has already read it.
-- The card must add a fact the headline does not state. If the card only makes sense by restating the headline,
-  the beat is split wrong; rewrite the card or cut the beat.
-- This applies to `body`, `number`, `unit`, `labels`, and any hard-coded card line in `Story.tsx`.
+- Orthographic doll-house building: three floors, back and left walls, front and right cut open.
+- Warm rooms, cyan slab edges, tiny people walking, furniture, ceiling strips, a clock chip with running hands.
+- The sky turns from night navy to morning amber across the beat; the room lights come up in order.
+- Camera is isometric with a slow pan (±0.1 rad) and a breathing zoom; never a locked plate.
+- Use for interiors, institutions, stadiums, hospitals, “what happened inside”.
 
 ---
 
-## 5. The mascot
+## 5. Camera and motion law
 
-### 5.1 Exact geometry (front view, 2D vector)
-
-Design canvas 600 × 800. Head is an upright bean/egg: narrower at the top, widest at 55% height, softly
-squared chin. Shoulders are a navy trapezoid cropped by the frame.
-
-| Part | Spec |
-|---|---|
-| Head fill | `#FBF6DC` (cream), 6 px plum outline |
-| Head shade | `#EFE7C8` flat crescent on the right cheek, 18% |
-| Cap | navy `#2C3444`, 5 px plum outline, wide soft dome, short brim to the viewer's right; a small button on top; two seam curves |
-| Cap band | darker navy `#232A38`, 10 px, follows the brim |
-| Eyes | two large cream-white almonds `#FFFDF8`, 5 px plum outline, heavy upper lids covering 45–55% of the eye, plum pupils offset slightly to the viewer's left, tiny white catchlight |
-| Brows | 3 px plum, flat or one raised; never both angry |
-| Mouth | one 34–46 px horizontal plum stroke, 4 px, slight down-turn; opens to a small dark O only when alarmed |
-| Collar | navy `#2C3444`, two pointed lapels, 5 px plum outline, cream shirt notch |
-| Hands | simple cream mittens with 4 px plum outline, only when holding a prop |
-
-Never add: hair, ears, nose, teeth, blush, sweat drops, anime sparkles, eyebrows floating off the head, a
-different hat, a different head shape, or a visible neck.
-
-### 5.2 Expressions
-
-| Name | Eyes | Brows | Mouth | Body |
-|---|---|---|---|---|
-| `deadpan` | half-lidded, pupils centred | flat | flat line | still, slow blink |
-| `skeptical` | one eye narrower, pupils to the side | one raised | short flat line | head tilt 2° |
-| `alarmed` | wide circles, pupils small | both high | small O | lean back 3°, cap lifts 2 px |
-| `explaining` | normal, blink | flat | small open line | one mitten up, cap tilt |
-| `sipping` | half-lidded | flat | hidden by mug | mug at mouth, steam curl |
-| `smug` | half-lidded, pupils to camera | one low | 8 px upward tick on one side | shoulders settle |
-| `exhausted` | almost closed | flat | flat line | slow 12-frame blink, head drop 4 px |
-
-Reaction timing: the expression changes 0–3 frames **before** the motivating word, holds through the phrase,
-then relaxes. Blink every 4–6 s. Never lip-sync.
-
-### 5.3 Placement
-
-- Default: lower-left or lower-right corner, shoulders cropped, face clear of the caption.
-- It can peek from behind a card, hold a polaroid, pin a note, sip from a mug, or stand at the edge of a map.
-- In a reaction close-up, the background simplifies to paper + one label; no competing evidence.
-- At least one close-up per short, usually on the turn or the callback.
+- **Every beat has continuous camera movement.** Orbit, dive, push, or iso pan. No locked-off shots.
+- **Every beat has continuous secondary animation.** Rotating Earth + arcs, drill + sparks, gears + piston,
+  walking people + clock hands + sky. If nothing moves, the beat is broken.
+- Easing is cubic or spring, never linear robot pans. Combine a slow base move with a small sine drift.
+- The picture changes every **2.5–3.5 s** even inside a beat: a new arc, a new layer, a new gear phase, a
+  light change. A 5.5 s beat must contain at least two visual events.
+- Transitions: a 16-frame crossfade between scenes plus a skewed light wipe in the accent colour. The shared
+  `#070B14` base and the wipe make four styles feel like one documentary.
+- Depth comes from `THREE.Fog` and painted scrims. Keep `multisampling={2}`. **No heavy `lensblur` pass.**
+- Never clip the camera into geometry; never let text sit on a busy high-contrast area without a scrim.
 
 ---
 
-## 6. Type scale (1080 × 1920)
+## 6. Type and chrome
 
 | Role | Size | Weight | Case | Colour |
 |---|---|---|---|---|
-| Caption | 62–74 px | Black | UPPER | white + one gold keyword |
-| Kicker | 30–34 px | ExtraBold | UPPER | cream on plum |
-| Headline | 78–110 px | Black | UPPER | plum |
-| Fact number | 120–180 px | Black | — | plum or red |
-| Label | 24–30 px | Bold | UPPER | plum |
-| Hand note | 26–32 px | Medium | Sentence | plum |
-| Source | 22–24 px | Mono Bold | UPPER | plum 70% |
+| Caption (burned later) | 56 px | Black | UPPER | white + amber/cyan active word |
+| Kicker | 23 px, tracking 4.2 | Mono Bold | UPPER | muted blue-grey |
+| Headline | 60–90 px | Black | UPPER | white, one accent word |
+| Supporting line | 31 px | SemiBold | Sentence | muted blue-grey |
+| Evidence chip | 19 px, tracking 1.6 | Mono Bold | UPPER | white |
+| Footer / source | 14–17 px | Mono Bold | UPPER | white 40–55% |
 
-Caption face: a heavy grotesque (Inter Black class). No outline blur, no glow, no second copy underneath.
-Outline: 6–8 px plum, single pass; optional 2 px cream inner keyline for separation on busy paper.
+- Headlines are heavy grotesque (Inter Black), tight tracking, left aligned, never centred.
+- One word per headline is the accent colour: the number if there is one, otherwise the longest word.
+- Kicker: a small accent square, a mono line, and a short accent rule that draws in.
+- Chips: dark translucent panel, 1 px accent border, a 5 px accent square, mono text.
+- Footer: `DRYLY TOLD` left; scene number + style right; source above it when present.
+- No rounded-rectangle “YouTube” furniture, no emoji, no drop-shadow app cards, no duplicated text.
 
 ---
 
 ## 7. Beat grammar (8–12 beats, 50–58 s)
 
-| # | Beat | Picture | Mascot |
+| # | Beat | Scene | What changes on screen |
 |---|---|---|---|
-| 1 | Hook | the absurd fact as an evidence card / headline, one number circled | alarmed, then deadpan |
-| 2 | Place + time | map plate or postcard, date chip, source line | skeptical |
-| 3–5 | Escalation | three concrete evidence cards: object, measurement, quote | deadpan → explaining → skeptical |
-| 6 | The turn | the failure/decision; red route or cutaway | alarmed |
-| 7 | 3D evidence (optional) | Low-Poly Atlas / Iso Cutaway / Deep Layers, locked camera | not in 3D; cut back to it |
-| 8 | Receipt | document/polaroid/source stamp | smug or exhausted |
-| 9 | Explanation | one analogy on a clean card, 2–3 labels max | explaining |
-| 10 | Consequence | rule/law/aftermath card | deadpan |
-| 11 | Callback | return to the hook image, changed | smug or sipping |
-| 12 | Button | stamp + source, 1.2–2 s hold | deadpan stare |
+| 1 | Hook | Globe or Layers | a route draws / the drill bites; stakes in one line |
+| 2 | Place + scale | Globe or Layers | camera tightens, second pin or second layer |
+| 3–5 | Escalation | alternate the four | each beat adds one fact and one new visual event |
+| 6 | The turn | Blueprint or Cutaway | the mechanism fails / the room reacts |
+| 7 | Receipt | Blueprint or Cutaway | the clock, the rule, the document made visible |
+| 8 | Explanation | Layers or Globe | the cause shown as depth or distance |
+| 9 | Consequence | Globe or Blueprint | the standard, the law, the rebuilt course |
+| 10 | Callback | Globe | return to the opening route, changed |
 
-Every beat gets one idea. If a frame needs two headlines to make sense, split the beat.
-The picture changes 0–3 frames before its line; the mascot reacts before the word, not after.
-
----
-
-## 8. The 3D evidence beat
-
-One 6–9 s beat (or two 4 s beats) per short, only for geography/terrain/building/earth cross-sections.
-
-### 8.1 Low-Poly Atlas
-
-- A map plate 1.4:1, extruded terrain (8–14 height steps), flat-shaded triangles, no smooth normals.
-- Palette: paper base, teal water, manila land, plum contour lines, red route, gold pins.
-- Camera: orthographic, 28° elevation, fixed; optional 1.5% dolly-in over the beat.
-- Overlay: dashed red route drawing on, 2–3 labels, a north arrow, a scale bar in **miles**.
-- Paper grain and a thin plum frame over the render so it sits on the board.
-
-### 8.2 Iso Cutaway
-
-- A building/vehicle/tank block cut on two faces, interior visible as flat rooms/levels.
-- Orthographic 3/4 view, 25–30° elevation, no interior camera move.
-- Cut faces get a manila “section” fill and plum hatching; labels point with 1 px leaders.
-- Explode by translating 2–3 slabs apart by 4–8% of the model height, then settle.
-
-### 8.3 Deep Layers
-
-- 5–8 stacked strata slabs (soil, clay, rock, aquifer, tunnel) with irregular low-poly edges.
-- Orthographic side/iso view; layers lift vertically 40–120 px apart, hold, settle.
-- Labels sit in the paper margin, not on the slabs; one gold depth marker in feet.
-- Water/aquifer uses muted teal at 70%; never glossy.
-
-### 8.4 Forbidden in 3D
-
-Free-orbit cameras, first-person walkthroughs, perspective interiors, camera clipping, motion blur, bloom,
-screen-space reflections, glossy PBR, HDRI reflections, 3D people, 3D mascots, 3D text, floating particles.
+- One idea per beat. If a beat needs two headlines, split it.
+- Alternate styles; never use the same style three beats in a row.
+- Hook first, resolution last. Sentence 1 opens a question and never reveals the twist.
+- The scene changes 0–3 frames before its line lands.
+- The last line is a dry callback, not a summary and not a moral.
 
 ---
 
-## 9. Motion and transitions
+## 8. Copy hierarchy — say it once
 
-- Default shot length 2.0–4.5 s; hook 1.8–2.4 s; 3D beat 6–9 s; final button 1.2–2.0 s.
-- Entrances: card slides 40–80 px with 6–8 frame ease-out; polaroid drops with a 1-frame bounce; pin presses.
-- Exits: paper wipe (a cream card sweeps 12 frames), hard cut on a beat, or match cut on the same object.
-- Camera in 2D: 100–104% slow push or 20–40 px drift; never both plus rotation.
-- Impact: 2–3 frame 1–2 px jitter + one SFX; no long shake.
-- Text never animates letter-by-letter; it appears as a printed block or is revealed by a wipe.
-- No crossfades longer than 6 frames. No zoom-blur transitions. No whoosh on every cut.
-
----
-
-## 10. Captions
-
-- Source: `audio/words.json` only.
-- One line, 2–4 words, uppercase, heavy grotesque, white `#FFFDF8`; exactly one keyword in gold `#E8A838`.
-- 6–8 px plum outline, single pass. No second copy, no shadow layer, no background box.
-- Chunked on breath/punctuation, not every single word. The spoken word is the one highlighted.
-- Position: centred, baseline ≈ y 1560, max width 88%, never over the mascot's eyes.
-- Burned once into the final mux; the Remotion composition contains no caption text.
+- The headline states the beat's claim. The supporting line is a **second read**: evidence, a number, a quote,
+  or the consequence. It must add a fact the headline does not state.
+- **Never repeat the headline in the supporting line, chips, or body copy.** `beats.ts` throws at build time
+  if a beat echoes its headline.
+- If the supporting line only makes sense by restating the headline, rewrite it or split the beat.
+- Chips are labels, not sentences: 1–4 words, uppercase, no punctuation.
 
 ---
 
-## 11. Sound world
+## 9. Captions
 
-- Score: dry felt piano, marimba, pizzicato, soft brushed pulse; 70–95 BPM; sparse, 2–4 instruments.
-- SFX: paper slide, pin tap, stamp thud, typewriter key, card flip, mug clink, low room tone.
-- The turn gets one restrained rising two-note motif, not a braam.
+- Source: `audio/words.json` only. Generated by `scripts/captions.py`, burned once into the final mux.
+- One layer, 2–3 words per cue, **≤ 18 characters**, uppercase, Inter Black at **56 px**.
+- White `#F8FAFC` text, thick `#070B14` outline (6 px), subtle shadow (2 px), single pass.
+- Exactly one active word per cue: glowing amber `#F59E0B` by default, cyan `#38BDF8` for numbers and
+  sentence-final words. No second copy, no background box, no spring pop.
+- Every cue is clamped: `end = min(word_end, next_word_start - 0.03)`. Cues never overlap.
+- Margins: `MarginL 75`, `MarginR 75`, `MarginV 620` on 1080 × 1920. Max width 88%.
+- The composition contains no caption text.
+
+---
+
+## 10. Sound world
+
+- Score: restrained synth pulse, low strings, felt piano, soft ticks; 70–100 BPM; sparse.
+- SFX: arc whoosh, drill servo, blueprint pen ticks, relay clicks, room tone, one low hit at the turn.
 - Music ducks −3 dB under speech using `words.json` spans; SFX sit −6 dB; voice unchanged.
 - Master ≈ −15 LUFS, true peak ≤ −1.5 dBTP, 48 kHz stereo, **0.5 s fade-out at the very end**.
 
 ---
 
-## 12. Do / don't
+## 11. Do / don't
 
 **Do**
-- Let one strong image carry a beat; leave paper breathing room.
-- Use the mascot as the reaction, not as a presenter.
-- Put the number and its unit on screen in the same frame as the claim.
-- Keep every label horizontal, readable, and inside the safe zone.
-- Match the 3D beat's palette and grain to the 2D board.
+- Let one strong live visual carry a beat; keep the type short.
+- Put the number and its unit in the same frame as the claim.
+- Match every scene to the `#070B14` base, the same accents and the same type.
+- Keep labels horizontal, readable, and inside the safe zone.
+- Use depth fog and additive glow instead of expensive blur passes.
 
 **Don't**
-- Don't make a “3D town” or a cinematic fly-through.
-- Don't repeat the headline inside the pinned card; the card must add information, not echo the claim.
-- Don't stack two caption lines, two headlines, or two competing focal points.
-- Don't use red for decoration; it means attention or alarm.
+- Don't ship a static card, a mascot, a paper texture, or a cream/plum frame.
+- Don't use a locked camera or a linear robot pan.
+- Don't repeat the headline in the supporting line.
+- Don't stack two headlines, two caption lines, or two competing focal points.
+- Don't use coral for decoration; it means failure or danger.
 - Don't use metric in the narration.
 - Don't generate imagery with AI, use stock footage, or trace another creator's frames.
-- Don't ship a frame you have not seen on `out/all_shots_sheet.jpg`.
+- Don't ship a frame you have not gated with `out/all_shots_sheet.jpg` + `sheet_qa.py`.
 
 ---
 
-## 13. Quick self-check (10 seconds per frame)
+## 12. Quick self-check (10 seconds per frame)
 
-1. Cream paper + plum ink? (not grey, not black)
-2. One focal evidence object, one mascot reaction, one caption line?
-3. Does the pinned card add a fact, or does it repeat the headline?
-4. Red rationed to one meaning?
-5. Caption clear of the face and platform UI?
-6. If 3D: orthographic/locked, palette-tinted, no clipping, no people?
-7. Does the frame state the fact without the narrator?
-8. Would this sit on `assets/STYLE_BOARD.jpg` without looking pasted in?
+1. Deep navy base with cyan/amber/coral accents? (not cream, not plum, not grey)
+2. Is the camera moving, and is something in the scene moving besides the camera?
+3. One focal idea, one headline, one supporting line?
+4. Does the supporting line add a fact instead of echoing the headline?
+5. Is coral rationed to the actual failure?
+6. Caption band clear, chips above it, footer below it?
+7. If 3D: fog on, `multisampling={2}`, no lens blur, no clipping, no 3D text?
+8. Would this cut against the previous beat without feeling like a different channel?

@@ -1,6 +1,5 @@
 import { Composition } from "remotion";
 import { MyComposition } from "./Composition";
-import { MascotSheet } from "./components/MascotSheet";
 import { MolassesShort } from "./videos/short1/Molasses";
 import { TOTAL } from "./videos/short1/mstory";
 import { DrylyStory, DRYLY_VIDEO } from "./videos/dryly-template/Story";
@@ -30,15 +29,6 @@ export const RemotionRoot: React.FC = () => {
         width={1080}
         height={1920}
         defaultProps={{ offset: 590 }}
-      />
-      {/* Dryly Told character reference: seven mascot expressions on one cream sheet. */}
-      <Composition
-        id="MascotSheet"
-        component={MascotSheet}
-        durationInFrames={60}
-        fps={30}
-        width={1080}
-        height={1920}
       />
       {/* Starter story composition. Copy src/videos/dryly-template/ to a new slug and replace beats.ts. */}
       <Composition
