@@ -1,8 +1,8 @@
 {
-  "slug": "lake-peigneur",
-  "composition": "LakePeigneur",
-  "title": "The Day a Lake Drained Backwards Into a Salt Mine",
-  "description": "In 1980, a Texaco drill bit jammed 1,228 feet under a ten-foot Louisiana lake and broke into an abandoned salt mine. The lake drained into the tunnels, and the canal that emptied it ran backwards, pouring a 164-foot waterfall into the empty bed for days. All 55 miners escaped; nine of the eleven sunken barges later floated back up.",
+  "slug": "centralia",
+  "composition": "Centralia",
+  "title": "The Trash Fire That Never Stopped Burning Under Centralia",
+  "description": "In 1962, Centralia, Pennsylvania's volunteer fire crew set the town landfill burning in an old strip mine, and the fire slipped through an unsealed opening into the coal seams below. It is still burning — about 400 acres on four fronts, with an expected 250 years of coal left. The $42 million buyout, the 1992 eminent domain condemnation and a retired ZIP code emptied a town of 1,000 down to five residents.",
   "beats": 10,
-  "durationSeconds": 57.0
+  "durationSeconds": 55.4
 }

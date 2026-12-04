@@ -22,6 +22,13 @@
       "composition": "LakePeigneur",
       "title": "The Day a Lake Drained Backwards Into a Salt Mine",
       "date": "2026-12-03"
+    },
+    {
+      "slug": "centralia",
+      "folder": "src/videos/centralia",
+      "composition": "Centralia",
+      "title": "The Trash Fire That Never Stopped Burning Under Centralia",
+      "date": "2026-12-04"
     }
   ]
 }

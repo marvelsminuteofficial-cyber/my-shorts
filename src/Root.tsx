@@ -5,6 +5,7 @@ import { MolassesShort } from "./videos/short1/Molasses";
 import { TOTAL } from "./videos/short1/mstory";
 import { DrylyStory, DRYLY_VIDEO } from "./videos/dryly-template/Story";
 import { DrylyStory as PeigneurStory, DRYLY_VIDEO as PEIGNEUR_VIDEO } from "./videos/lake-peigneur/Story";
+import { DrylyStory as CentraliaStory, DRYLY_VIDEO as CENTRALIA_VIDEO } from "./videos/centralia/Story";
 
 export const RemotionRoot: React.FC = () => {
   return (
@@ -56,6 +57,15 @@ export const RemotionRoot: React.FC = () => {
         fps={PEIGNEUR_VIDEO.fps}
         width={PEIGNEUR_VIDEO.width}
         height={PEIGNEUR_VIDEO.height}
+      />
+      {/* Centralia, 1962: the coal seam fire that emptied a Pennsylvania town. */}
+      <Composition
+        id="Centralia"
+        component={CentraliaStory}
+        durationInFrames={CENTRALIA_VIDEO.durationInFrames}
+        fps={CENTRALIA_VIDEO.fps}
+        width={CENTRALIA_VIDEO.width}
+        height={CENTRALIA_VIDEO.height}
       />
     </>
   );
