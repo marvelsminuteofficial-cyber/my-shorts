@@ -5,6 +5,7 @@ import { TOTAL } from "./videos/short1/mstory";
 import { DrylyStory, DRYLY_VIDEO } from "./videos/dryly-template/Story";
 import { DrylyStory as PeigneurStory, DRYLY_VIDEO as PEIGNEUR_VIDEO } from "./videos/lake-peigneur/Story";
 import { DrylyStory as CentraliaStory, DRYLY_VIDEO as CENTRALIA_VIDEO } from "./videos/centralia/Story";
+import { DrylyStory as NewLondonStory, DRYLY_VIDEO as NEWLONDON_VIDEO } from "./videos/newlondon/Story";
 
 export const RemotionRoot: React.FC = () => {
   return (
@@ -56,6 +57,15 @@ export const RemotionRoot: React.FC = () => {
         fps={CENTRALIA_VIDEO.fps}
         width={CENTRALIA_VIDEO.width}
         height={CENTRALIA_VIDEO.height}
+      />
+      {/* New London, 1937: the odorless gas leak that made every gas line smell today. */}
+      <Composition
+        id="NewLondon"
+        component={NewLondonStory}
+        durationInFrames={NEWLONDON_VIDEO.durationInFrames}
+        fps={NEWLONDON_VIDEO.fps}
+        width={NEWLONDON_VIDEO.width}
+        height={NEWLONDON_VIDEO.height}
       />
     </>
   );

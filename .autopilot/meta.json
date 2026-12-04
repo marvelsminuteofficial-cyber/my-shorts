@@ -1,8 +1,8 @@
 {
-  "slug": "centralia",
-  "composition": "Centralia",
-  "title": "The Trash Fire That Never Stopped Burning Under Centralia",
-  "description": "In 1962, Centralia, Pennsylvania's volunteer fire crew set the town landfill burning in an old strip mine, and the fire slipped through an unsealed opening into the coal seams below. It is still burning — about 400 acres on four fronts, with an expected 250 years of coal left. The $42 million buyout, the 1992 eminent domain condemnation and a retired ZIP code emptied a town of 1,000 down to five residents.",
-  "beats": 10,
-  "durationSeconds": 55.4
+  "slug": "newlondon",
+  "composition": "NewLondon",
+  "title": "The Explosion That Made Every Gas Leak Smell Like Rotten Eggs",
+  "description": "In 1937, a rich East Texas school district tapped a free oil-field waste gas line to heat its new million-dollar school. The raw gas was odorless, a leak hid in the crawlspace for weeks, and one spark from a shop sander destroyed the building and killed about 300 students and teachers. Within weeks Texas required mercaptan in natural gas — the rotten-egg smell in every leak today is this disaster's receipt.",
+  "beats": 11,
+  "durationSeconds": 56.0
 }

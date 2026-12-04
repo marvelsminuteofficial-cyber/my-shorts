@@ -29,6 +29,13 @@
       "composition": "Centralia",
       "title": "The Trash Fire That Never Stopped Burning Under Centralia",
       "date": "2026-12-04"
+    },
+    {
+      "slug": "newlondon",
+      "folder": "src/videos/newlondon",
+      "composition": "NewLondon",
+      "title": "The Explosion That Made Every Gas Leak Smell Like Rotten Eggs",
+      "date": "2026-12-04"
     }
   ]
 }
