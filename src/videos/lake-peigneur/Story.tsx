@@ -1,378 +1,441 @@
 import React from "react";
 import { AbsoluteFill, Sequence, interpolate, staticFile, useCurrentFrame } from "remotion";
 import { loadFont } from "@remotion/fonts";
-import { DrylyMascot, DRYLY } from "../../components/DrylyMascot";
 import { BEATS, FPS, TOTAL, TOPIC, type Beat } from "./beats";
-import {
-  AtlasPlate,
-  Body,
-  CutawayPlate,
-  DashedRoute,
-  EvidenceCard,
-  FONT_DISPLAY,
-  FONT_MONO,
-  Headline,
-  Kicker,
-  LayersPlate,
-  PaperBase,
-  Pin,
-  Polaroid,
-  SourceLine,
-  Stamp,
-} from "./plates";
+import { STUDIO, accentColor, withAlpha } from "./palette";
+import { GlobeScene } from "./scenes/globe";
+import { LayersScene } from "./scenes/layers";
+import { BlueprintScene } from "./scenes/blueprint";
+import { CutawayScene } from "./scenes/cutaway";
 
 loadFont({ family: "Inter", url: staticFile("fonts/Inter-Black.otf"), weight: "900" }).catch(() => undefined);
 loadFont({ family: "FreeMono", url: staticFile("fonts/FreeMonoBold.ttf"), weight: "700" }).catch(() => undefined);
 
-/**
- * Layout grid for 1080x1920 (captions are burned in later from words.json at MarginV 620,
- * so the band y=1120..1400 stays clear, and the mascot lives below it in the bottom-left).
- *
- *   y   64 .. 392   kicker + headline (max 3 lines)
- *   y  400 .. 1100  evidence card / atlas plate
- *   y 1120 .. 1400  caption band (empty in the render)
- *   y 1500 .. 1908  mascot (bottom-left) + source line (bottom-right)
- */
-const CARD = { left: 64, top: 400, width: 952, height: 700 };
-const PLATE = { left: 40, top: 400, width: 1000, height: 700 };
+const FONT_DISPLAY = "Inter, 'Arial Black', Arial, sans-serif";
+const FONT_MONO = "'FreeMono', 'Courier New', monospace";
 
-const textSize = (text: string, base = 76) => {
-  if (text.length > 78) return base * 0.62;
-  if (text.length > 58) return base * 0.74;
-  if (text.length > 42) return base * 0.86;
-  return base;
-};
+/** Crossfade length between beats. 8 frames each side = a 16-frame blend. */
+const OVERLAP = 8;
 
-const Head: React.FC<{ beat: Beat }> = ({ beat }) => {
-  const size = textSize(beat.headline);
-  const plate = beat.kind === "atlas" || beat.kind === "cutaway" || beat.kind === "layers";
+const clamp = { extrapolateLeft: "clamp", extrapolateRight: "clamp" } as const;
+
+/* --------------------------------------------------------------- backdrop */
+
+type Star = { x: number; y: number; size: number; opacity: number; phase: number; speed: number };
+
+const STARS: Star[] = Array.from({ length: 78 }, (_, index) => {
+  const r = (salt: number): number => {
+    const value = Math.sin(index * 12.9898 + salt * 78.233) * 43758.5453;
+    return value - Math.floor(value);
+  };
+  return {
+    x: r(1) * 1080,
+    y: r(2) * 1920,
+    size: 1 + r(3) * 1.9,
+    opacity: 0.1 + r(4) * 0.34,
+    phase: r(5) * Math.PI * 2,
+    speed: 0.02 + r(6) * 0.035,
+  };
+});
+
+const Grain: React.FC = () => (
+  <svg width="100%" height="100%" style={{ position: "absolute", inset: 0, opacity: 0.05, mixBlendMode: "overlay" }}>
+    <filter id="dryly-grain">
+      <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves={3} stitchTiles="stitch" />
+      <feColorMatrix type="saturate" values="0" />
+    </filter>
+    <rect width="100%" height="100%" filter="url(#dryly-grain)" />
+  </svg>
+);
+
+const Backdrop: React.FC = () => {
+  const frame = useCurrentFrame();
   return (
-    <div style={{ position: "absolute", left: 64, right: 64, top: 64 }}>
-      <Kicker color={beat.accent === "red" ? DRYLY.red : beat.accent === "teal" ? DRYLY.teal : DRYLY.ink}>{beat.kicker}</Kicker>
-      <div style={{ marginTop: 20 }}>
-        <Headline size={size}>{beat.headline}</Headline>
+    <AbsoluteFill
+      style={{
+        background: `radial-gradient(135% 95% at 50% 10%, #0E1B30 0%, ${STUDIO.bg} 54%, ${STUDIO.bgDeep} 100%)`,
+      }}
+    >
+      {STARS.map((star, index) => (
+        <div
+          key={index}
+          style={{
+            position: "absolute",
+            left: star.x,
+            top: star.y,
+            width: star.size,
+            height: star.size,
+            borderRadius: "50%",
+            backgroundColor: "#CFE8FF",
+            opacity: star.opacity * (0.55 + 0.45 * Math.sin(frame * star.speed + star.phase)),
+            boxShadow: "0 0 6px rgba(207,232,255,0.6)",
+          }}
+        />
+      ))}
+      {/* depth vignette */}
+      <AbsoluteFill
+        style={{
+          background: "radial-gradient(78% 62% at 50% 46%, rgba(0,0,0,0) 30%, rgba(2,5,10,0.62) 78%, rgba(2,5,10,0.9) 100%)",
+        }}
+      />
+      {/* top + bottom scrims keep type readable over any scene */}
+      <div
+        style={{
+          position: "absolute",
+          left: 0,
+          right: 0,
+          top: 0,
+          height: 620,
+          background: "linear-gradient(180deg, rgba(4,7,13,0.92) 0%, rgba(4,7,13,0.55) 46%, rgba(4,7,13,0) 100%)",
+        }}
+      />
+      <div
+        style={{
+          position: "absolute",
+          left: 0,
+          right: 0,
+          bottom: 0,
+          height: 640,
+          background: "linear-gradient(0deg, rgba(4,7,13,0.94) 0%, rgba(4,7,13,0.5) 52%, rgba(4,7,13,0) 100%)",
+        }}
+      />
+      {/* studio frame */}
+      <div style={{ position: "absolute", inset: 26, border: `1.5px solid ${withAlpha(STUDIO.cyan, 0.14)}` }} />
+      {[0, 1, 2, 3].map((corner) => {
+        const x = corner % 2 === 0 ? 26 : 1054;
+        const y = corner < 2 ? 26 : 1894;
+        return (
+          <React.Fragment key={corner}>
+            <div
+              style={{
+                position: "absolute",
+                left: x - 1,
+                top: y - 1,
+                width: 34,
+                height: 2,
+                background: withAlpha(STUDIO.cyan, 0.4),
+                transform: `translateX(${corner % 2 === 0 ? 0 : -34}px)`,
+              }}
+            />
+            <div
+              style={{
+                position: "absolute",
+                left: x - 1,
+                top: y - 1,
+                width: 2,
+                height: 34,
+                background: withAlpha(STUDIO.cyan, 0.4),
+                transform: `translateY(${corner < 2 ? 0 : -34}px)`,
+              }}
+            />
+          </React.Fragment>
+        );
+      })}
+      {/* left measurement rail */}
+      <div style={{ position: "absolute", left: 26, top: 220, bottom: 220, width: 12 }}>
+        {Array.from({ length: 13 }).map((_, index) => (
+          <div
+            key={index}
+            style={{
+              position: "absolute",
+              top: `${(index / 12) * 100}%`,
+              left: 0,
+              width: index % 3 === 0 ? 12 : 6,
+              height: 1,
+              background: withAlpha(STUDIO.cyan, 0.22),
+            }}
+          />
+        ))}
       </div>
-      {plate && beat.body ? (
-        <div style={{ marginTop: 16, maxWidth: 930 }}>
-          <Body size={30}>{beat.body}</Body>
-        </div>
-      ) : null}
-    </div>
+      <Grain />
+    </AbsoluteFill>
   );
 };
 
-const LabelRow: React.FC<{ labels: string[] }> = ({ labels }) => {
-  if (!labels.length) return null;
+/* --------------------------------------------------------------- text */
+
+const headlineSize = (text: string): number => {
+  if (text.length > 64) return 60;
+  if (text.length > 48) return 70;
+  if (text.length > 34) return 80;
+  return 90;
+};
+
+const highlightIndex = (words: string[]): number => {
+  const withDigit = words.findIndex((word) => /\d/.test(word));
+  if (withDigit >= 0) return withDigit;
+  let longest = 0;
+  words.forEach((word, index) => {
+    if (word.replace(/[^A-Za-z]/g, "").length > words[longest].replace(/[^A-Za-z]/g, "").length) {
+      longest = index;
+    }
+  });
+  return longest;
+};
+
+const TopText: React.FC<{ beat: Beat; local: number }> = ({ beat, local }) => {
+  const accent = accentColor(beat.accent ?? "cyan");
+  const words = beat.headline.split(" ");
+  const highlight = highlightIndex(words);
+  const kickerOpacity = interpolate(local, [0, 10], [0, 1], clamp);
+  const kickerY = interpolate(local, [0, 12], [14, 0], clamp);
+  const ruleWidth = interpolate(local, [2, 18], [0, 132], clamp);
+  const bodyOpacity = interpolate(local, [10, 24], [0, 1], clamp);
+  const bodyY = interpolate(local, [10, 24], [16, 0], clamp);
+
   return (
-    <div style={{ display: "flex", flexWrap: "wrap", gap: 10 }}>
-      {labels.map((label) => (
+    <div style={{ position: "absolute", left: 72, right: 72, top: 92 }}>
+      <div style={{ display: "flex", alignItems: "center", gap: 14, opacity: kickerOpacity, transform: `translateY(${kickerY}px)` }}>
         <div
-          key={label}
+          style={{
+            width: 12,
+            height: 12,
+            backgroundColor: accent,
+            boxShadow: `0 0 16px ${withAlpha(accent, 0.9)}`,
+          }}
+        />
+        <div
           style={{
             fontFamily: FONT_MONO,
             fontWeight: 700,
-            fontSize: 20,
-            letterSpacing: 1.1,
-            border: `3px solid ${DRYLY.ink}`,
-            backgroundColor: DRYLY.paper,
-            padding: "7px 11px",
+            fontSize: 23,
+            letterSpacing: 4.2,
+            color: STUDIO.muted,
+            textTransform: "uppercase",
           }}
         >
-          {label}
+          {beat.kicker}
         </div>
-      ))}
-    </div>
-  );
-};
-
-const MonoLabel: React.FC<{ children: React.ReactNode }> = ({ children }) => (
-  <div style={{ fontFamily: FONT_MONO, fontWeight: 700, fontSize: 21, letterSpacing: 2.2, opacity: 0.68 }}>
-    {children}
-  </div>
-);
-
-const CornerMascot: React.FC<{ beat: Beat }> = ({ beat }) => {
-  const local = useCurrentFrame();
-  const plate = beat.kind === "atlas" || beat.kind === "cutaway" || beat.kind === "layers";
-  if (plate) return null;
-  const inX = interpolate(local, [0, 9], [-46, 0], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
-  return (
-    <div style={{ position: "absolute", left: -40 + inX, bottom: 6, zIndex: 20 }}>
-      <DrylyMascot expression={beat.mascot} width={310} tilt={beat.tilt ?? 0} hold={beat.hold ?? "none"} blink />
-    </div>
-  );
-};
-
-const Plate: React.FC<{ beat: Beat; many?: boolean }> = ({ beat, many }) => (
-  <div style={{ position: "absolute", ...PLATE }}>
-    <div
-      style={{
-        border: `4px solid ${DRYLY.ink}`,
-        backgroundColor: DRYLY.chalk,
-        height: "100%",
-        position: "relative",
-        overflow: "hidden",
-      }}
-    >
-      {beat.kind === "atlas" ? <AtlasPlate labels={beat.labels} /> : null}
-      {beat.kind === "cutaway" ? <CutawayPlate labels={beat.labels} /> : null}
-      {beat.kind === "layers" ? <LayersPlate labels={beat.labels} /> : null}
-      <Pin x={30} y={28} color={many ? DRYLY.teal : DRYLY.red} />
-      <Pin x={968} y={28} color={DRYLY.teal} />
-    </div>
-  </div>
-);
-
-const Card: React.FC<{ beat: Beat; tone?: "cream" | "manila" | "plum"; rotate?: number }> = ({
-  beat,
-  tone = "cream",
-  rotate = -0.8,
-}) => {
-  const labels = beat.labels ?? [];
-  // Main block floats in the free space so a short beat never looks like a rendering mistake.
-  const Main: React.FC<{ children: React.ReactNode }> = ({ children }) => (
-    <div style={{ flex: 1, display: "flex", flexDirection: "column", justifyContent: "center", paddingBottom: 22 }}>
-      {children}
-    </div>
-  );
-  return (
-    <div style={{ position: "absolute", ...CARD }}>
-      <EvidenceCard
-        tone={tone}
-        rotate={rotate}
-        style={{ height: "100%", display: "flex", flexDirection: "column" }}
-      >
-        {beat.kind === "hook" ? (
-          <>
-            <Main>
-              <MonoLabel>THE NUMBER</MonoLabel>
-              <div style={{ display: "flex", alignItems: "flex-end", gap: 26, marginTop: 6 }}>
-                <div
-                  style={{
-                    fontFamily: FONT_DISPLAY,
-                    fontWeight: 900,
-                    fontSize: 196,
-                    lineHeight: 0.84,
-                    letterSpacing: -8,
-                    color: DRYLY.red,
-                  }}
-                >
-                  {beat.number ?? "1904"}
-                </div>
-                <div style={{ fontFamily: FONT_MONO, fontWeight: 700, fontSize: 27, letterSpacing: 3, paddingBottom: 14 }}>
-                  {beat.unit ?? "ST. LOUIS"}
-                </div>
-              </div>
-              <div style={{ marginTop: 28, maxWidth: 860 }}>
-                <Body size={34}>{beat.body}</Body>
-              </div>
-            </Main>
-            <LabelRow labels={labels.length ? labels : ["LAKE PEIGNEUR", "NOVEMBER 20, 1980"]} />
-          </>
-        ) : beat.kind === "quote" ? (
-          <>
-            <Main>
-              <MonoLabel>THE EVIDENCE</MonoLabel>
-              <div
-                style={{
-                  marginTop: 18,
-                  fontFamily: FONT_DISPLAY,
-                  fontWeight: 900,
-                  fontSize: 46,
-                  lineHeight: 1.12,
-                  letterSpacing: -0.6,
-                }}
-              >
-                {beat.body ?? "THE EVIDENCE GOES HERE."}
-              </div>
-            </Main>
-            <MonoLabel>{labels[0] ?? "ATTRIBUTION, 1904"}</MonoLabel>
-          </>
-        ) : beat.kind === "receipt" ? (
-          <>
-            <Main>
-              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", gap: 24 }}>
-                <div style={{ fontFamily: FONT_DISPLAY, fontWeight: 900, fontSize: 44, lineHeight: 1 }}>CASE FILE</div>
-                <MonoLabel>EXHIBIT A · VERIFIED</MonoLabel>
-              </div>
-              <div style={{ marginTop: 34 }}>
-                <Body size={35}>{beat.body}</Body>
-              </div>
-            </Main>
-            <LabelRow labels={labels} />
-          </>
-        ) : beat.kind === "callback" ? (
-          <>
-            <Main>
-              <MonoLabel>THE PUNCHLINE</MonoLabel>
-              <div style={{ marginTop: 18 }}>
-                <Body size={35}>{beat.body}</Body>
-              </div>
-              <div style={{ marginTop: 30, fontFamily: FONT_DISPLAY, fontWeight: 900, fontSize: 70, lineHeight: 0.94, letterSpacing: -2 }}>
-                1,300 FEET. ONE HOLE.
-              </div>
-            </Main>
-            <LabelRow labels={labels} />
-          </>
-        ) : (
-          <>
-            <Main>
-            <div style={{ display: "flex", gap: 30, alignItems: "center", width: "100%" }}>
-              {beat.number ? (
-                <div style={{ flex: "0 0 258px", borderRight: `3px solid ${DRYLY.ink}`, paddingRight: 26 }}>
-                  <div
-                    style={{
-                      fontFamily: FONT_DISPLAY,
-                      fontWeight: 900,
-                      fontSize: 138,
-                      lineHeight: 0.84,
-                      letterSpacing: -6,
-                      color: beat.accent === "teal" ? DRYLY.teal : DRYLY.red,
-                    }}
-                  >
-                    {beat.number}
-                  </div>
-                  <div style={{ fontFamily: FONT_MONO, fontWeight: 700, fontSize: 22, letterSpacing: 2, marginTop: 8 }}>
-                    {beat.unit}
-                  </div>
-                </div>
-              ) : null}
-              <div style={{ flex: 1, paddingTop: beat.number ? 6 : 0 }}>
-                <Body size={36}>{beat.body}</Body>
-              </div>
-            </div>
-            </Main>
-            <LabelRow labels={labels} />
-          </>
-        )}
-      </EvidenceCard>
-      <Pin x={24} y={16} color={beat.accent === "teal" ? DRYLY.teal : DRYLY.red} />
-    </div>
-  );
-};
-
-const Evidence: React.FC<{ beat: Beat }> = ({ beat }) => {
-  const local = useCurrentFrame();
-  const rise = interpolate(local, [0, 10], [30, 0], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
-  const opacity = interpolate(local, [0, 6], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
-  const labels = beat.labels ?? [];
-
-  if (beat.kind === "atlas" || beat.kind === "cutaway" || beat.kind === "layers") {
-    return (
-      <div style={{ opacity, transform: `translateY(${rise}px)` }}>
-        <Plate beat={beat} many={beat.kind === "layers"} />
       </div>
-    );
-  }
-
-  if (beat.kind === "polaroid") {
-    return (
+      <div style={{ marginTop: 14, height: 3, width: ruleWidth, background: accent, boxShadow: `0 0 14px ${withAlpha(accent, 0.8)}` }} />
       <div
         style={{
-          position: "absolute",
-          ...CARD,
-          opacity,
-          transform: `translateY(${rise}px)`,
-          display: "flex",
-          gap: 30,
-          alignItems: "flex-start",
+          marginTop: 20,
+          fontFamily: FONT_DISPLAY,
+          fontWeight: 900,
+          fontSize: headlineSize(beat.headline),
+          lineHeight: 0.95,
+          letterSpacing: -1.8,
+          color: STUDIO.white,
+          textTransform: "uppercase",
+          textShadow: "0 8px 34px rgba(0,0,0,0.72)",
         }}
       >
-        <Polaroid caption={labels[0] ?? "NOV. 20, 1980"} rotate={-4} width={392}>
-          <svg viewBox="0 0 400 312" width="100%" height="100%">
-            <rect width={400} height={312} fill={DRYLY.manila} />
-            <rect y={104} width={400} height={208} fill={DRYLY.teal} stroke={DRYLY.ink} strokeWidth={4} />
-            <path d="M0 104 L400 104" stroke={DRYLY.ink} strokeWidth={4} />
-            {/* the vortex: broken concentric arcs draining to a point */}
-            {[104, 76, 52, 32, 16].map((r, i) => (
-              <path
-                key={r}
-                d={`M ${210 - r} 208 A ${r} ${r * 0.62} 0 0 1 ${210 + r * 0.6} ${208 - r * 0.5}`}
-                fill="none"
-                stroke={DRYLY.ink}
-                strokeWidth={3.5 - i * 0.4}
-                opacity={0.85 - i * 0.08}
-                strokeLinecap="round"
-              />
-            ))}
-            <ellipse cx={210} cy={208} rx={12} ry={7} fill={DRYLY.ink} />
-            {/* derrick tipping into the drain */}
-            <g transform="rotate(24 210 208)">
-              <path d="M168 44 L188 108 M236 44 L216 108 M168 44 L236 44" fill="none" stroke={DRYLY.ink} strokeWidth={5} strokeLinecap="round" />
-              <path d="M176 66 L228 66 M182 86 L222 86" stroke={DRYLY.ink} strokeWidth={3.5} strokeLinecap="round" />
-              <rect x={190} y={16} width={24} height={28} fill={DRYLY.chalk} stroke={DRYLY.ink} strokeWidth={4} />
-              <path d="M186 16 L218 16" stroke={DRYLY.ink} strokeWidth={5} strokeLinecap="round" />
-            </g>
-            {/* one barge going under, one drifting */}
-            <path d="M84 236 L136 236 L128 254 L94 254 Z" fill={DRYLY.paper} stroke={DRYLY.ink} strokeWidth={4} transform="rotate(-14 110 245)" />
-            <path d="M318 262 L376 262 L368 280 L328 280 Z" fill={DRYLY.paper} stroke={DRYLY.ink} strokeWidth={4} transform="rotate(9 347 271)" />
-            <path d="M40 128 q 26 -10 52 0 M268 132 q 30 -11 60 0" fill="none" stroke={DRYLY.paper} strokeWidth={3} opacity={0.55} />
-          </svg>
-        </Polaroid>
-        <EvidenceCard
-          tone="manila"
-          rotate={1.2}
-          style={{ flex: 1, height: "100%", display: "flex", flexDirection: "column" }}
-        >
-          <div style={{ flex: 1, display: "flex", flexDirection: "column", justifyContent: "center", paddingBottom: 20 }}>
-            <MonoLabel>FIELD NOTE</MonoLabel>
-            <div style={{ marginTop: 16 }}>
-              <Body size={31}>{beat.body}</Body>
-            </div>
-          </div>
-          <LabelRow labels={labels.slice(1)} />
-        </EvidenceCard>
-        <Pin x={382} y={4} />
+        {words.map((word, index) => {
+          const start = 3 + index * 2;
+          const opacity = interpolate(local, [start, start + 10], [0, 1], clamp);
+          const y = interpolate(local, [start, start + 12], [30, 0], clamp);
+          return (
+            <span
+              key={`${word}-${index}`}
+              style={{
+                display: "inline-block",
+                marginRight: 15,
+                opacity,
+                transform: `translateY(${y}px)`,
+                color: index === highlight ? accent : STUDIO.white,
+              }}
+            >
+              {word}
+            </span>
+          );
+        })}
       </div>
-    );
-  }
-
-  return (
-    <div style={{ opacity, transform: `translateY(${rise}px)` }}>
-      <Card beat={beat} tone={beat.kind === "receipt" ? "manila" : "cream"} rotate={beat.kind === "receipt" ? -0.7 : -0.8} />
-      {beat.kind === "callback" ? <Stamp x={610} y={556} rotate={6}>TRUE</Stamp> : null}
-      {beat.kind === "callback" || beat.kind === "quote" ? (
-        <DashedRoute d="M 80 640 C 320 690 640 640 900 670" color={DRYLY.teal} width={5} />
+      {beat.body ? (
+        <div
+          style={{
+            marginTop: 22,
+            maxWidth: 900,
+            fontFamily: FONT_DISPLAY,
+            fontWeight: 600,
+            fontSize: 31,
+            lineHeight: 1.3,
+            color: STUDIO.muted,
+            opacity: bodyOpacity,
+            transform: `translateY(${bodyY}px)`,
+            textShadow: "0 4px 18px rgba(0,0,0,0.7)",
+          }}
+        >
+          {beat.body}
+        </div>
       ) : null}
     </div>
   );
 };
 
-const BeatFrame: React.FC<{ beat: Beat }> = ({ beat }) => {
+const LabelChips: React.FC<{ beat: Beat; local: number }> = ({ beat, local }) => {
+  const labels = beat.labels ?? [];
+  if (!labels.length) return null;
+  const accent = accentColor(beat.accent ?? "cyan");
   return (
-    <AbsoluteFill>
-      <Head beat={beat} />
-      <Evidence beat={beat} />
-      <CornerMascot beat={beat} />
-      {beat.source ? <SourceLine>{beat.source}</SourceLine> : null}
+    <div style={{ position: "absolute", left: 72, right: 72, bottom: 486, display: "flex", flexWrap: "wrap", gap: 10 }}>
+      {labels.map((label, index) => {
+        const start = 14 + index * 3;
+        const opacity = interpolate(local, [start, start + 10], [0, 1], clamp);
+        const y = interpolate(local, [start, start + 12], [12, 0], clamp);
+        return (
+          <div
+            key={label}
+            style={{
+              display: "flex",
+              alignItems: "center",
+              gap: 9,
+              padding: "7px 12px",
+              border: `1px solid ${withAlpha(accent, 0.38)}`,
+              backgroundColor: "rgba(9,16,29,0.72)",
+              opacity,
+              transform: `translateY(${y}px)`,
+            }}
+          >
+            <div style={{ width: 5, height: 5, backgroundColor: accent, boxShadow: `0 0 8px ${accent}` }} />
+            <div style={{ fontFamily: FONT_MONO, fontWeight: 700, fontSize: 19, letterSpacing: 1.6, color: STUDIO.white }}>
+              {label}
+            </div>
+          </div>
+        );
+      })}
+    </div>
+  );
+};
+
+const Footer: React.FC<{ beat: Beat; index: number }> = ({ beat, index }) => (
+  <div style={{ position: "absolute", left: 72, right: 72, bottom: 44, display: "flex", alignItems: "flex-end", justifyContent: "space-between", gap: 24 }}>
+    <div style={{ fontFamily: FONT_MONO, fontWeight: 700, fontSize: 17, letterSpacing: 3.4, color: withAlpha(STUDIO.white, 0.5) }}>
+      DRYLY TOLD
+    </div>
+    <div style={{ display: "flex", flexDirection: "column", alignItems: "flex-end", gap: 6 }}>
+      {beat.source ? (
+        <div style={{ fontFamily: FONT_MONO, fontSize: 14, letterSpacing: 1.1, color: withAlpha(STUDIO.white, 0.4) }}>
+          {beat.source}
+        </div>
+      ) : null}
+      <div style={{ fontFamily: FONT_MONO, fontWeight: 700, fontSize: 15, letterSpacing: 2.6, color: withAlpha(STUDIO.cyan, 0.55) }}>
+        {String(index + 1).padStart(2, "0")} / {String(BEATS.length).padStart(2, "0")} · {beat.scene.toUpperCase()}
+      </div>
+    </div>
+  </div>
+);
+
+/* --------------------------------------------------------------- transitions */
+
+const LightWipe: React.FC<{ local: number; accent: string }> = ({ local, accent }) => {
+  const progress = interpolate(local, [0, 16], [0, 1], clamp);
+  if (progress >= 1) return null;
+  const left = -320 + progress * 1720;
+  return (
+    <div
+      style={{
+        position: "absolute",
+        left,
+        top: -80,
+        width: 300,
+        height: 2080,
+        transform: "skewX(-14deg)",
+        background: `linear-gradient(90deg, rgba(0,0,0,0) 0%, ${withAlpha(accent, 0.05)} 34%, ${withAlpha(accent, 0.2)} 50%, ${withAlpha(accent, 0.05)} 66%, rgba(0,0,0,0) 100%)`,
+        mixBlendMode: "screen",
+        opacity: 1 - progress,
+      }}
+    >
       <div
         style={{
           position: "absolute",
-          right: 64,
-          bottom: 92,
-          fontFamily: FONT_MONO,
-          fontWeight: 700,
-          fontSize: 16,
-          letterSpacing: 2,
-          opacity: 0.28,
+          left: 148,
+          top: 0,
+          width: 3,
+          height: "100%",
+          background: accent,
+          boxShadow: `0 0 26px ${accent}`,
+          opacity: 0.7,
         }}
-      >
-        DRYLY TOLD · {beat.id.toUpperCase()}
-      </div>
+      />
+    </div>
+  );
+};
+
+/* --------------------------------------------------------------- beat */
+
+const SceneView: React.FC<{ beat: Beat; local: number }> = ({ beat, local }) => {
+  const duration = beat.to - beat.from;
+  const frame = Math.max(0, Math.min(duration, local));
+  switch (beat.scene) {
+    case "globe":
+      return <GlobeScene local={frame} duration={duration} pins={beat.pins ?? []} />;
+    case "layers":
+      return <LayersScene local={frame} duration={duration} />;
+    case "blueprint":
+      return (
+        <BlueprintScene
+          local={frame}
+          duration={duration}
+          accent={beat.accent ?? "cyan"}
+          mechanism={beat.mechanism ?? "gears"}
+        />
+      );
+    case "cutaway":
+      return <CutawayScene local={frame} duration={duration} />;
+    default:
+      return null;
+  }
+};
+
+const BeatLayer: React.FC<{ beat: Beat; index: number }> = ({ beat, index }) => {
+  const raw = useCurrentFrame();
+  const start = Math.max(0, beat.from - OVERLAP);
+  const lead = beat.from - start;
+  const local = raw - lead;
+  const duration = beat.to - beat.from;
+  const tail = beat.to < TOTAL ? OVERLAP : 0;
+  const fadeIn = lead > 0 ? interpolate(local, [-lead, 0], [0, 1], clamp) : 1;
+  const fadeOut = tail > 0 ? interpolate(local, [duration, duration + tail], [1, 0], clamp) : 1;
+  const opacity = Math.min(fadeIn, fadeOut);
+  const accent = accentColor(beat.accent ?? "cyan");
+
+  return (
+    <AbsoluteFill style={{ opacity }}>
+      <SceneView beat={beat} local={local} />
+      <LightWipe local={local} accent={accent} />
+      <TopText beat={beat} local={Math.max(0, local)} />
+      <LabelChips beat={beat} local={Math.max(0, local)} />
+      <Footer beat={beat} index={index} />
     </AbsoluteFill>
+  );
+};
+
+/* --------------------------------------------------------------- root */
+
+const ProgressRail: React.FC = () => {
+  const frame = useCurrentFrame();
+  const progress = Math.min(1, frame / Math.max(1, TOTAL - 1));
+  return (
+    <div style={{ position: "absolute", left: 0, right: 0, bottom: 0, height: 4, backgroundColor: withAlpha(STUDIO.white, 0.06) }}>
+      <div
+        style={{
+          width: `${progress * 100}%`,
+          height: "100%",
+          background: `linear-gradient(90deg, ${STUDIO.cyan}, ${STUDIO.amber})`,
+          boxShadow: `0 0 12px ${withAlpha(STUDIO.cyan, 0.8)}`,
+        }}
+      />
+    </div>
   );
 };
 
 export const DrylyStory: React.FC = () => {
   return (
-    <AbsoluteFill>
-      <PaperBase>
-        {BEATS.map((beat) => (
-          <Sequence key={beat.id} from={beat.from} durationInFrames={beat.to - beat.from} name={beat.id}>
-            <BeatFrame beat={beat} />
+    <AbsoluteFill style={{ backgroundColor: STUDIO.bg }}>
+      <Backdrop />
+      {BEATS.map((beat, index) => {
+        const start = Math.max(0, beat.from - OVERLAP);
+        const lead = beat.from - start;
+        const duration = beat.to - beat.from;
+        const tail = beat.to < TOTAL ? OVERLAP : 0;
+        return (
+          <Sequence key={beat.id} from={start} durationInFrames={duration + lead + tail} name={beat.id}>
+            <BeatLayer beat={beat} index={index} />
           </Sequence>
-        ))}
-      </PaperBase>
+        );
+      })}
+      <ProgressRail />
     </AbsoluteFill>
   );
 };

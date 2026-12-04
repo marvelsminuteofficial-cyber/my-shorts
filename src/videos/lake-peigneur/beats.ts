@@ -1,31 +1,34 @@
-import type { MascotExpression } from "../../components/DrylyMascot";
+import type { GlobePin } from "./scenes/globe";
 
-export type BeatKind = "hook" | "card" | "polaroid" | "atlas" | "cutaway" | "layers" | "receipt" | "quote" | "callback";
+export type SceneKind = "globe" | "layers" | "blueprint" | "cutaway";
+export type CameraMove = "orbit" | "dive" | "iso" | "zoom";
+export type BeatAccent = "cyan" | "amber" | "coral";
 
 export type Beat = {
   id: string;
   from: number;
   to: number;
-  kind: BeatKind;
+  /** Which Dark Studio visual language carries the beat. */
+  scene: SceneKind;
+  /** The continuous camera move; the scene interprets it and never sits still. */
+  camera: CameraMove;
   kicker: string;
   headline: string;
   body?: string;
-  number?: string;
-  unit?: string;
   labels?: string[];
   source?: string;
-  mascot: MascotExpression;
-  hold?: "none" | "mug" | "polaroid" | "pin";
-  tilt?: number;
-  accent?: "red" | "teal" | "gold";
+  accent?: BeatAccent;
+  /** Globe Arcs route pins, in draw order. */
+  pins?: GlobePin[];
+  /** Blueprint mechanism emphasis. */
+  mechanism?: "gears" | "piston";
 };
 
 /**
  * LAKE PEIGNEUR — November 20, 1980. A Texaco drill pierced a salt mine under a 10 ft lake.
  *
- * Timings are cut to the real sentence boundaries in audio/words.json (see SCRIPT.md):
- * each beat starts 3-6 frames before its first spoken word and holds a few frames after the last.
- * One layers plate (180 frames, 6 s); the mascot is hidden inside it.
+ * Migrated from the retired index-card template to the Dark Studio Explainer scenes.
+ * Timings still follow audio/words.json; every beat now has a camera move and a live mechanism.
  */
 export const FPS = 30;
 
@@ -34,146 +37,149 @@ export const BEATS: Beat[] = [
     id: "hook",
     from: 0,
     to: 152,
-    kind: "hook",
+    scene: "globe",
+    camera: "orbit",
     kicker: "JEFFERSON ISLAND, LOUISIANA · NOVEMBER 20, 1980",
     headline: "AN OIL RIG ON A TEN-FOOT LAKE.",
     body: "Straight down, 1,300 feet of salt and men at work.",
-    number: "10",
-    unit: "FEET DEEP",
-    labels: ["LAKE PEIGNEUR", "DRILLING FOR TEXACO"],
-    mascot: "alarmed",
-    tilt: -2,
+    labels: ["10 FEET DEEP", "LAKE PEIGNEUR", "DRILLING FOR TEXACO"],
+    accent: "amber",
+    pins: [
+      { label: "LAKE PEIGNEUR", lat: 29.98, lon: -91.85 },
+      { label: "NEW IBERIA", lat: 30.0, lon: -91.82 },
+      { label: "GULF OF MEXICO", lat: 28.5, lon: -90.2 },
+    ],
   },
   {
     id: "surveys",
     from: 152,
     to: 324,
-    kind: "card",
+    scene: "blueprint",
+    camera: "zoom",
     kicker: "THE PAPERWORK",
     headline: "A SALT MINE RAN BENEATH THE LAKE.",
     body: "Nobody had checked the rig's survey against the mine's maps.",
-    number: "1,300",
-    unit: "FEET DOWN",
-    labels: ["MINE: DIAMOND CRYSTAL", "OPEN SINCE 1919", "TUNNELS: 100 X 80 FT"],
-    mascot: "skeptical",
-    tilt: 2,
+    labels: ["1,300 FEET DOWN", "MINE: DIAMOND CRYSTAL", "OPEN SINCE 1919", "TUNNELS: 100 X 80 FT"],
+    accent: "cyan",
+    mechanism: "gears",
     source: "SOURCE: MINE SAFETY AND HEALTH ADMINISTRATION, 1981",
   },
   {
     id: "drill",
     from: 324,
     to: 500,
-    kind: "card",
+    scene: "layers",
+    camera: "dive",
     kicker: "THE DRILL STRING",
     headline: "THE 14-INCH BIT JAMMED, THEN BROKE THROUGH.",
     body: "It opened an abandoned level of the mine. Two and a half hours later, the rig began to tilt.",
-    number: "1,228",
-    unit: "FEET DOWN",
-    labels: ["JAMMED AT 1,228 FT", "RIG TILT: +2.5 HRS"],
-    mascot: "deadpan",
+    labels: ["1,228 FEET DOWN", "JAMMED AT 1,228 FT", "RIG TILT: +2.5 HRS"],
+    accent: "coral",
   },
   {
     id: "layers",
     from: 500,
     to: 680,
-    kind: "layers",
+    scene: "layers",
+    camera: "dive",
     kicker: "SECTION A–A · UNDER THE LAKE",
     headline: "THE LAKE FOUND THE HOLE.",
     body: "Water dissolved the salt pillars that held the tunnels open.",
     labels: ["LAKE: 10 FT", "SALT DOME", "MINE LEVELS", "1,300 FT"],
+    accent: "coral",
     source: "SOURCE: WIKIPEDIA / MSHA REPORT, AUGUST 1981",
-    mascot: "deadpan",
   },
   {
     id: "whirlpool",
     from: 680,
     to: 878,
-    kind: "polaroid",
+    scene: "globe",
+    camera: "orbit",
     kicker: "THAT AFTERNOON",
     headline: "THE WHIRLPOOL TOOK THE RIG.",
     body: "Trees, roads, and the shoreline went down with it.",
     labels: ["NOV. 20, 1980", "RIG", "11 BARGES", "TUGBOAT", "65 ACRES"],
-    mascot: "alarmed",
-    hold: "polaroid",
-    tilt: -2,
+    accent: "coral",
+    pins: [
+      { label: "LAKE PEIGNEUR", lat: 29.98, lon: -91.85 },
+      { label: "GULF OF MEXICO", lat: 28.5, lon: -90.2 },
+    ],
   },
   {
     id: "escape",
     from: 878,
     to: 992,
-    kind: "quote",
+    scene: "cutaway",
+    camera: "iso",
     kicker: "THE COUNT",
     headline: "THE ELECTRICIAN HIT THE ALARM.",
-    body: "ALL 55 MEN RODE THE ONE ELEVATOR OUT.",
-    labels: ["MSHA REPORT, AUGUST 1981"],
-    mascot: "smug",
+    body: "All 55 men rode the one elevator out.",
+    labels: ["ALL 55 OUT", "MSHA REPORT, AUGUST 1981"],
+    accent: "amber",
   },
   {
     id: "reversal",
     from: 992,
     to: 1258,
-    kind: "card",
+    scene: "layers",
+    camera: "dive",
     kicker: "THE TURN",
     headline: "THE CANAL RAN BACKWARDS.",
     body: "The empty lakebed refilled from the Gulf, over the tallest waterfall Louisiana ever grew.",
-    number: "164",
-    unit: "FEET HIGH",
-    labels: ["GULF IN, LAKE OUT: REVERSED", "GEYSERS: 400 FT"],
-    mascot: "explaining",
-    accent: "teal",
+    labels: ["164 FEET HIGH", "GULF IN, LAKE OUT: REVERSED", "GEYSERS: 400 FT"],
+    accent: "cyan",
   },
   {
     id: "barges",
     from: 1258,
     to: 1356,
-    kind: "receipt",
+    scene: "cutaway",
+    camera: "iso",
     kicker: "THE RECEIPT",
     headline: "NINE OF THE ELEVEN BARGES CAME BACK.",
     body: "Once the water pressure equalized, the lake let them go.",
     labels: ["REFLOATED: 9", "STILL DOWN: 2"],
-    mascot: "exhausted",
-    hold: "none",
+    accent: "amber",
   },
   {
     id: "settlement",
     from: 1356,
     to: 1580,
-    kind: "card",
+    scene: "blueprint",
+    camera: "zoom",
     kicker: "THE BILL",
     headline: "TEXACO SETTLED IN 1983.",
     body: "The lake never went back to ten feet. Today it is 200 feet deep.",
-    number: "32",
-    unit: "MILLION DOLLARS",
-    labels: ["DEEPEST LAKE IN LOUISIANA"],
-    mascot: "deadpan",
+    labels: ["$32 MILLION", "DEEPEST LAKE IN LOUISIANA"],
+    accent: "cyan",
+    mechanism: "piston",
     source: "SOURCE: WIKIPEDIA, LAKE PEIGNEUR",
   },
   {
     id: "callback",
     from: 1580,
     to: 1710,
-    kind: "callback",
+    scene: "globe",
+    camera: "orbit",
     kicker: "DRYLY TOLD",
     headline: "TEN FEET OF WATER.",
     body: "Nobody thought to check.",
-    labels: ["LAKE PEIGNEUR, LOUISIANA"],
+    labels: ["LAKE PEIGNEUR, LOUISIANA", "10 FT → 200 FT"],
+    accent: "amber",
     source: "SOURCE: WIKIPEDIA, LAKE PEIGNEUR",
-    mascot: "sipping",
-    hold: "mug",
-    tilt: -2,
+    pins: [
+      { label: "LAKE PEIGNEUR", lat: 29.98, lon: -91.85 },
+      { label: "NEW IBERIA", lat: 30.0, lon: -91.82 },
+    ],
   },
 ];
 
-const normalizeCopy = (value: string) => value.toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+const normalizeCopy = (value: string): string => value.toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
 
-/**
- * DRYLY_TOLD_STYLE.md §4.9: the pinned card is a second read, never a restatement.
- * Fail the render/build loudly if a beat echoes its headline in the card copy.
- */
-const assertNoHeadlineRepeat = (beat: Beat) => {
+/** The supporting line is a second read, never a restatement of the headline. */
+const assertNoHeadlineRepeat = (beat: Beat): void => {
   const headline = normalizeCopy(beat.headline);
-  const cardText = [beat.body, beat.number, beat.unit, ...(beat.labels ?? [])];
-  for (const text of cardText) {
+  for (const text of [beat.body, ...(beat.labels ?? [])]) {
     if (!text) continue;
     const card = normalizeCopy(text);
     if (!card) continue;
@@ -183,9 +189,9 @@ const assertNoHeadlineRepeat = (beat: Beat) => {
       (headline.length >= 24 && card.includes(headline));
     if (echoes) {
       throw new Error(
-        `Beat "${beat.id}" repeats its headline inside the pinned card. ` +
-          `Headline: "${beat.headline}" / card: "${text}". ` +
-          `The card must add a new fact instead (DRYLY_TOLD_STYLE.md §4.9).`,
+        `Beat "${beat.id}" repeats its headline in the supporting copy. ` +
+          `Headline: "${beat.headline}" / copy: "${text}". ` +
+          `The supporting line must add a new fact instead.`,
       );
     }
   }
