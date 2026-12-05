@@ -31,6 +31,7 @@ Outputs (in --out, default "audio")
 Notes
   - Markdown beat labels (lines ending in ":") and rules ("---") are dropped: only spoken lines are read.
   - Numbers are spoken the way a person says them: 1919 -> "nineteen nineteen", 1907 -> "nineteen oh seven".
+  - Clock times are spoken: 3:17 -> "three seventeen", 12:30 -> "twelve thirty", 7:05 -> "seven oh five".
   - PRONOUNCE below is the pronunciation guard: it removes TTS trap words before synthesis.
   - Word timings come from faster-whisper and are meant to be spot-checked afterwards (see AGENTS.md).
 """
@@ -105,6 +106,10 @@ _TENS = "twenty thirty forty fifty sixty seventy eighty ninety".split()
 _YEAR_RE = re.compile(r"(?<![\d$.,])\b(1[0-9]{3}|20[0-9]{2})\b(?!\s*(?:px|p\b|metres?|meters?|m\b|mm|cm|km|kg|"
                       r"tonnes?|tons?|gallons?|litres?|liters?|feet|ft|dollars?|people|frames?|fps|hz|khz))", re.I)
 
+# Clock times: "3:17" must be spoken "three seventeen", never "three thousand seven".
+# The minute must be two digits (00-59), so ratios like "16:9" are left alone.
+_CLOCK_RE = re.compile(r"(?<![\d:])(\d{1,2}):([0-5]\d)(?![\d:])")
+
 
 def num_words(n: int) -> str:
     if n < 20:
@@ -137,10 +142,21 @@ def year_words(y: int) -> str:
     return str(y)
 
 
+def clock_words(hour: int, minute: int) -> str:
+    """3:17 -> three seventeen, 12:30 -> twelve thirty, 7:05 -> seven oh five, 3:00 -> three o'clock."""
+    h = hour % 12 or 12
+    if minute == 0:
+        return f"{num_words(h)} o'clock"
+    if minute < 10:
+        return f"{num_words(h)} oh {_ONES[minute]}"
+    return f"{num_words(h)} {num_words(minute)}"
+
+
 def normalise(text: str) -> str:
-    """Speakable text: years in words, trap words replaced, whitespace collapsed."""
+    """Speakable text: clock times and years in words, trap words replaced, whitespace collapsed."""
     for pat, rep in PRONOUNCE:
         text = re.sub(pat, rep, text, flags=re.I)
+    text = _CLOCK_RE.sub(lambda m: clock_words(int(m.group(1)), int(m.group(2))), text)
     text = _YEAR_RE.sub(lambda m: year_words(int(m.group(1))), text)
     return re.sub(r"\s+", " ", text).strip()
 

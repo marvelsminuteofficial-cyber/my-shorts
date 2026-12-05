@@ -2,15 +2,15 @@
 
 The single visual and tonal reference for every short. If a frame does not look like it belongs in the same
 documentary as the last one, it is wrong. The cloud agent never `Read`s image files; this document and the
-template source are the reference.
+QA scripts are the reference.
 
 ---
 
 ## 1. The one-sentence look
 
-**A dark studio documentary that builds the fact in front of you:** a deep-space navy field, glowing cyan
-data, warm amber routes, alert coral failures — a dot-matrix Earth, a cut-open planet, a moving blueprint, or a
-doll-house building, always with a camera that glides and a mechanism that keeps running.
+**A dark studio documentary that builds the actual thing in front of you:** a deep-space navy field, glowing
+cyan data, warm amber routes, alert coral failures — and a bespoke miniature of the story's real subject, shot
+with a camera that pushes, orbits, dives and shakes. No borrowed scene, no generic stand-in.
 
 Tone: dry, precise, quietly funny. The facts are the joke. The visuals are evidence, not decoration.
 
@@ -30,7 +30,7 @@ Tone: dry, precise, quietly funny. The facts are the joke. The visuals are evide
 
 Rules:
 
-- The base is **always** `#070B14`. Every style shares it so four visual languages read as one film.
+- The base is **always** `#070B14`. Every bespoke scene shares it so the film reads as one documentary.
 - Cyan is the voice of data and structure; amber is the voice of motion and consequence; coral is rationed to
   the actual failure or danger. One coral event per beat at most.
 - No cream paper, plum ink, cork, manila, mustard gold, or mascot palette anywhere. Those are retired.
@@ -47,12 +47,11 @@ Rules:
 │  studio frame / registration │  y=26
 │  kicker + headline           │  y=92 … 520
 │                              │
-│        LIVE SCENE            │  y=520 … 1180
-│   (globe / layers / sheet /  │
-│    cutaway, full bleed)      │
+│        LIVE SCENE            │  y=520 … 1240
+│  bespoke 3D/2D subject       │
+│  telemetry + chips end here  │  y≤1240
 │                              │
-│  burned caption band         │  y≈1230 … 1380
-│  evidence chips              │  y≈1420 … 1480
+│  burned caption band         │  y≈1240 … 1400
 │  footer / source / scene id  │  y≈1860
 └──────────────────────────────┘  y=1920
 ```
@@ -61,61 +60,63 @@ Rules:
 - Headline block is top-left, max width 936 px, 3 lines maximum.
 - The scene is **full-bleed** behind the type; scrims (not boxes) keep the top and bottom readable.
 - Captions are burned later at `MarginV 620`; the composition draws no captions and no lower-third dialogue.
+- **All Blueprint/telemetry/HUD callouts and evidence chips must finish above `y=1240` or be omitted.** The
+  band `y≈1240–1400` is reserved for burned captions, so no label may enter it.
 - Labels are horizontal chips, never rotated, never smaller than 18 px at 1080 wide.
 - Keep the bottom 120 px free of critical content for platform UI.
 
 ---
 
-## 4. The four visual languages
+## 4. Bespoke scenes — build the real thing
 
-Every beat is one of these four. All four are live Remotion + Three.js (Blueprint is a live vector sheet),
-all four use the same palette, and all four keep moving. No static text cards, no number-on-paper cards.
+Every beat is a live Remotion + Three.js scene written for that episode. There is no scene library. The
+examples below are **ways of thinking**, never code to copy, import or adapt.
 
-### 4.1 Globe Arcs
+**Hard ban.** Do not import or copy `src/videos/dryly-template/scenes/*` (`GlobeScene`, `LayersScene`,
+`BlueprintScene`, `CutawayScene`), `plates.tsx`, or any scene from another episode. Do not reuse generic gears,
+pistons, dollhouses, globes or drill rigs. Do not `cp -r src/videos/dryly-template`. The template is reference
+only for palette constants, font loading, the `BEATS` manifest shape and the QA plumbing.
 
-- A dot-matrix Earth: 2,000–3,000 points on a Fibonacci sphere, ocean dim cyan, land bright cyan, additive.
-- Starfield shell behind it, a cyan atmosphere halo, a thin scanning ring.
-- 2–4 pins in amber; consecutive pins are joined by quadratic Bézier arcs that draw on and carry a comet.
-- Globe rotation ~0.2 rad/s; camera orbits at radius ~5.7 with a slow tighten; never a still frame.
-- Use for geography, origin, distance, routes and consequence. Pins must be real places in the story.
+Build the subject, not a symbol of it:
 
-### 4.2 Deep Layers
+- **Gas-line / explosion story:** model the real pipe run, valve, crawlspace, leaking joint, rising gas cloud,
+  sparking switch, and the roof and walls tearing apart in slow motion. Show the pressure gauge and the flame
+  front. No generic "blueprint gears".
+- **Heist story:** model the actual vault door, hinge, drill bit, guard route and getaway car. Show the lock
+  pins moving and the alarm relay clicking.
+- **Flood / dam story:** model the real levee cross-section, gates, spillway, water volume and the town block it
+  takes. Show the water surface dropping and the current reversing.
+- **Mystery / signal story:** model the actual room, radio, flight path, instrument or tape that recorded the
+  anomaly. Show the needle, the trace, the timestamp.
+- **Geography beat:** build the real route on a bespoke map or globe, with the story's actual pins. Do not reuse
+  the template globe.
 
-- A 4-unit cross-section block: topsoil, clay, navy rock, glowing coral hot rock; a tiny house and trees on top.
-- A drill line pushes down through the beat; the camera dives with the tip and the FOV tightens (46° → 32°).
-- Sparks climb the hole; the hot layer pulses; edge lines stay cyan and technical.
-- Use for ground, heat, depth, tunnels, aquifers, anything under the surface.
-- The drill must reach a new layer before the beat ends; the camera never leaves the block.
-
-### 4.3 Blueprint
-
-- `#06182B` sheet, 30 px fine grid + 150 px major grid, pale `#BFE9FF` line work.
-- Dimension lines with real arrowheads, a dashed amber reference axis, mono callouts, a title block.
-- The mechanism actually moves: meshing gears, a stroking piston, a turning valve, a live readout.
-- The sheet drifts under a slow push (1.04 → 1.115) and a scan band crosses it.
-- Use for rules, timing, engineering, cause and effect, “how it was supposed to work”.
-
-### 4.4 Iso Cutaway
-
-- Orthographic doll-house building: three floors, back and left walls, front and right cut open.
-- Warm rooms, cyan slab edges, tiny people walking, furniture, ceiling strips, a clock chip with running hands.
-- The sky turns from night navy to morning amber across the beat; the room lights come up in order.
-- Camera is isometric with a slow pan (±0.1 rad) and a breathing zoom; never a locked plate.
-- Use for interiors, institutions, stadiums, hospitals, “what happened inside”.
+Each scene file lives in `src/videos/<slug>/scenes/` and exports one component. `Story.tsx` maps the beat's
+`scene` id to that component. If a beat cannot show the real mechanism, build the closest physical model of it.
+A generic stand-in is a failed beat.
 
 ---
 
-## 5. Camera and motion law
+## 5. Cinematic camera and motion law
 
-- **Every beat has continuous camera movement.** Orbit, dive, push, or iso pan. No locked-off shots.
-- **Every beat has continuous secondary animation.** Rotating Earth + arcs, drill + sparks, gears + piston,
-  walking people + clock hands + sky. If nothing moves, the beat is broken.
-- Easing is cubic or spring, never linear robot pans. Combine a slow base move with a small sine drift.
-- The picture changes every **2.5–3.5 s** even inside a beat: a new arc, a new layer, a new gear phase, a
+- **Dramatic camera choreography in every beat.** Use at least one of: snap push-in (FOV/dolly slams in
+  8–14 frames), sweeping 90–180° orbital arc, low-angle hero tilt, pull-back reveal, or crash zoom. Combine two
+  where the beat allows. No gentle pans, no static angles, no locked plates.
+- **Impact shake is mandatory.** Every explosion, collision, burst or collapse drives `shakeX`/`shakeY` with a
+  decaying amplitude (`sin(t*90)` / `cos(t*77)`, 10–16 frames) and a 2–4 frame exposure flash.
+- **Every beat has continuous secondary animation.** The real mechanism, particles, debris, water, smoke or
+  crowd keeps moving. If only the camera moves, the beat is broken.
+- **Rim light every hero object.** A strong cyan/amber back light plus a low fill so the silhouette reads on
+  `#070B14`. No flat lighting.
+- **At least one dynamic particle system per beat** — sparks, dust, water, smoke or debris — tied to the story.
+- Easing is cubic or spring with overshoot allowed, never a linear robot move.
+- The picture changes every **2.5–3.5 s** even inside a beat: a new break, a new layer, a new spark burst, a
   light change. A 5.5 s beat must contain at least two visual events.
 - Transitions: a 16-frame crossfade between scenes plus a skewed light wipe in the accent colour. The shared
-  `#070B14` base and the wipe make four styles feel like one documentary.
+  `#070B14` base and the wipe make the film feel like one documentary.
 - Depth comes from `THREE.Fog` and painted scrims. Keep `multisampling={2}`. **No heavy `lensblur` pass.**
+- **Overlay safe line:** all Blueprint/telemetry/HUD callouts and chips finish above `y=1240` or are omitted.
+  The band `y≈1240–1400` is reserved for burned captions.
 - Never clip the camera into geometry; never let text sit on a busy high-contrast area without a scrim.
 
 ---
@@ -135,26 +136,26 @@ all four use the same palette, and all four keep moving. No static text cards, n
 - One word per headline is the accent colour: the number if there is one, otherwise the longest word.
 - Kicker: a small accent square, a mono line, and a short accent rule that draws in.
 - Chips: dark translucent panel, 1 px accent border, a 5 px accent square, mono text.
-- Footer: `DRYLY TOLD` left; scene number + style right; source above it when present.
+- Footer: `DRYLY TOLD` left; scene number + scene id right; source above it when present.
 - No rounded-rectangle “YouTube” furniture, no emoji, no drop-shadow app cards, no duplicated text.
 
 ---
 
 ## 7. Beat grammar (8–12 beats, 50–58 s)
 
-| # | Beat | Scene | What changes on screen |
+| # | Beat | Bespoke scene | What changes on screen |
 |---|---|---|---|
-| 1 | Hook | Globe or Layers | a route draws / the drill bites; stakes in one line |
-| 2 | Place + scale | Globe or Layers | camera tightens, second pin or second layer |
-| 3–5 | Escalation | alternate the four | each beat adds one fact and one new visual event |
-| 6 | The turn | Blueprint or Cutaway | the mechanism fails / the room reacts |
-| 7 | Receipt | Blueprint or Cutaway | the clock, the rule, the document made visible |
-| 8 | Explanation | Layers or Globe | the cause shown as depth or distance |
-| 9 | Consequence | Globe or Blueprint | the standard, the law, the rebuilt course |
-| 10 | Callback | Globe | return to the opening route, changed |
+| 1 | Hook | the real subject, wide | a snap push-in; stakes in one line |
+| 2 | Place + scale | the real place or route | an orbital arc exposes scale; second pin or layer |
+| 3–5 | Escalation | the actual mechanism | each beat adds one fact and one new physical event |
+| 6 | The turn | the failure point | impact shake, flash, debris |
+| 7 | Receipt | the record or instrument | the clock, rule or document made visible |
+| 8 | Explanation | the cause | a pull-back or dive shows how it happened |
+| 9 | Consequence | the aftermath or standard | the rebuilt thing, the law, the new route |
+| 10 | Callback | the opening subject, changed | return to the first image with the new fact |
 
 - One idea per beat. If a beat needs two headlines, split it.
-- Alternate styles; never use the same style three beats in a row.
+- Change visual scale and subject every beat; never reuse the same stand-in three beats in a row.
 - Hook first, resolution last. Sentence 1 opens a question and never reveals the twist.
 - The scene changes 0–3 frames before its line lands.
 - The last line is a dry callback, not a summary and not a moral.
@@ -197,15 +198,20 @@ all four use the same palette, and all four keep moving. No static text cards, n
 ## 11. Do / don't
 
 **Do**
+- Build the actual subject for every beat: the real pipe, roof, vault, levee, room or instrument.
 - Let one strong live visual carry a beat; keep the type short.
 - Put the number and its unit in the same frame as the claim.
+- Use a dramatic camera move and rim light on every beat; add impact shake on every hit.
 - Match every scene to the `#070B14` base, the same accents and the same type.
-- Keep labels horizontal, readable, and inside the safe zone.
+- Keep labels horizontal, readable, and above `y=1240`.
 - Use depth fog and additive glow instead of expensive blur passes.
 
 **Don't**
+- Don't import or copy template scenes, generic gears, dollhouses, globes or drill rigs.
 - Don't ship a static card, a mascot, a paper texture, or a cream/plum frame.
-- Don't use a locked camera or a linear robot pan.
+- Don't use a gentle pan, a static angle or a locked camera.
+- Don't let telemetry or chips enter the caption band (`y≈1240–1400`).
+- Don't pick a mass-casualty school tragedy, a shooting or a story built on dead children.
 - Don't repeat the headline in the supporting line.
 - Don't stack two headlines, two caption lines, or two competing focal points.
 - Don't use coral for decoration; it means failure or danger.
@@ -218,10 +224,11 @@ all four use the same palette, and all four keep moving. No static text cards, n
 ## 12. Quick self-check (10 seconds per frame)
 
 1. Deep navy base with cyan/amber/coral accents? (not cream, not plum, not grey)
-2. Is the camera moving, and is something in the scene moving besides the camera?
-3. One focal idea, one headline, one supporting line?
-4. Does the supporting line add a fact instead of echoing the headline?
-5. Is coral rationed to the actual failure?
-6. Caption band clear, chips above it, footer below it?
-7. If 3D: fog on, `multisampling={2}`, no lens blur, no clipping, no 3D text?
-8. Would this cut against the previous beat without feeling like a different channel?
+2. Is this the actual subject — not a template scene, generic gear or dollhouse?
+3. Is the camera doing something dramatic (push-in, orbit, low-angle, pull-back), and is something else moving?
+4. One focal idea, one headline, one supporting line?
+5. Does the supporting line add a fact instead of echoing the headline?
+6. Is coral rationed to the actual failure, and does every impact shake the camera?
+7. Caption band clear, telemetry above `y=1240`, footer below it?
+8. If 3D: rim light on, fog on, `multisampling={2}`, particles alive, no lens blur, no clipping, no 3D text?
+9. Would this cut against the previous beat without feeling like a different channel?

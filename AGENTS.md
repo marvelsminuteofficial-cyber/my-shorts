@@ -18,12 +18,12 @@ another skill, this file wins.
 
 ## 0. The brand in one paragraph
 
-Deep space navy, glowing cyan data, warm amber routes, alert coral failures. A dot-matrix Earth turns in a
-starfield, a drill dives through the ground, a blueprint mechanism runs, a doll-house building wakes up. Every
-beat is a live 3D/vector scene with a camera that never stops and a mechanism that keeps moving. The narration
-is dry, specific and unhurried; the jokes are the real facts. No hype, no shouting, no AI-generated imagery, no
-static index cards. A short is **50–58 seconds**, vertical 1080×1920 at 30 fps, US units, one narrator, one
-caption layer.
+Deep space navy, glowing cyan data, warm amber routes, alert coral failures. Every episode is a **bespoke
+miniature of its own subject**: the actual pipes, crawlspaces, switch panels, roofs, vehicles, terrain or rooms,
+built from scratch in Three.js, with a camera that pushes, orbits, dives and shakes. Nothing is a generic
+stand-in — no borrowed template scenes, no stock gears, no dollhouse. The narration is dry, specific and
+unhurried; the jokes are the real facts. No hype, no shouting, no AI-generated imagery, no static index cards.
+A short is **50–58 seconds**, vertical 1080×1920 at 30 fps, US units, one narrator, one caption layer.
 
 ---
 
@@ -39,8 +39,8 @@ caption layer.
 | Studio white | `#F8FAFC` | headlines, chips, captions |
 | Muted blue-grey | `#94A7C4` | body copy, kickers, labels |
 
-- **One base for all four styles.** `#070B14` is the floor of the film. The four visual languages are lenses
-  on the same studio, never separate videos.
+- **One base for every scene.** `#070B14` is the floor of the film. Bespoke scenes are lenses on the same
+  studio, never separate videos.
 - **Cyan = structure. Amber = motion. Coral = failure.** Coral is rationed to one real event per beat.
 - **Type:** Inter Black uppercase headlines (60–90 px), mono kickers/chips (19–23 px), muted supporting line
   (31 px), white captions (burned later). One accent word per headline.
@@ -48,32 +48,56 @@ caption layer.
 - **No cream paper, plum ink, cork, manila, mustard gold, mascot, or paper textures.** They are retired.
 - **No pure black, no glossy PBR, no reflections, no environment maps, no bloom pass, no heavy lens blur.**
 
-### 1.1 The four visual languages
+### 1.1 Bespoke scenes only — the template is not a scene library
 
-Every beat uses exactly one of these. All are live, all share the palette, all keep moving.
+**Hard ban.** Never import, copy or adapt `src/videos/dryly-template/scenes/*` (`GlobeScene`, `LayersScene`,
+`BlueprintScene`, `CutawayScene`), `plates.tsx`, or any pre-built scene from another episode. Do not
+`cp -r src/videos/dryly-template src/videos/<slug>`. Do not reuse generic gears, pistons, dollhouses, globes or
+drill rigs as visual stand-ins. The template may be read only for the palette constants, font loading, the
+`BEATS` manifest shape and the QA plumbing — never for geometry or shot code.
 
-1. **Globe Arcs** — dot-matrix Earth, starfield, cyan atmosphere, amber route arcs that draw on between pins.
-   Use for geography, origin, distance, routes, consequence.
-2. **Deep Layers** — cross-section ground block with topsoil/clay/rock/glowing hot rock, a house on top, a drill
-   line diving while the camera dives with it. Use for depth, heat, tunnels, aquifers, anything underground.
-3. **Blueprint** — pale technical line work on a fine grid, dimension arrows, dashed amber reference axis, mono
-   callouts, title block, and a mechanism that actually moves (gears, piston, valve). Use for rules, timing,
-   engineering, cause and effect.
-4. **Iso Cutaway** — orthographic doll-house building, three floors cut open, warm rooms, tiny people walking,
-   a clock chip running, sky turning night → morning. Use for interiors, institutions, stadiums, hospitals.
+Every episode builds its own scene components inside `src/videos/<slug>/scenes/`, from scratch, for that
+story's actual subject. The scene vocabulary comes from the facts:
 
-### 1.2 Camera and animation law
+- a gas-line story → the real pipe run, valve, crawlspace, rising gas cloud, sparking switch, and the roof and
+  walls failing in slow motion;
+- a heist → the actual vault door, hinge, drill, guard route and getaway car;
+- a flood → the real levee cross-section, gates, water volume and the town block it takes;
+- a mystery → the actual room, radio, flight path or instrument that recorded the anomaly.
 
-- **Continuous camera movement in every beat.** Orbit, dive, push or iso pan, with smooth cubic/spring easing
-  and a small sine drift. Never a locked plate, never a linear robot pan.
-- **Continuous secondary animation in every beat.** Rotating Earth + arcs, drill + sparks, gears + piston,
-  walking people + clock hands + sky. If only the camera moves, the beat is unfinished.
-- **A visual event every 2.5–3.5 s**, even inside a 5.5 s beat: a new arc, a new layer, a new gear phase, a
+If a beat cannot show the real mechanism, build the closest physical model of it. A generic blueprint or
+dollhouse is a failed beat.
+
+### 1.2 Cinematic camera law — no gentle pans, no static angles
+
+Every beat is directed like a trailer shot, not a slide. Each beat MUST use at least one dramatic 3D camera
+move, and most beats should combine two:
+
+- **Snap push-in:** FOV or dolly slams toward the subject in 8–14 frames, then settles with a tiny overshoot.
+- **Sweeping orbital arc:** at least 90–180° around the subject, with the horizon tilting.
+- **Low-angle hero tilt:** camera drops below the subject and looks up, so it towers.
+- **Pull-back reveal:** start tight on a detail, then retreat to expose the scale of the failure.
+- **Crash zoom / whip pan:** for a cut, or for a number that lands.
+
+**Impact choreography:** every explosion, collision, burst or collapse gets a decaying camera shake:
+`shakeX = sin(t * 90) * amp`, `shakeY = cos(t * 77) * amp`, with `amp` falling to zero over 10–16 frames,
+plus a 2–4 frame exposure flash. Camera shake is mandatory on impacts and optional elsewhere. Never a gentle
+sine pan, never a locked-off plate, never a linear robot move.
+
+**Light and air:** Three.js rim lighting on every hero object (a strong cyan/amber back light plus a low fill)
+so silhouettes read against `#070B14`; `THREE.Fog` for depth; at least one dynamic particle system per beat
+(sparks, dust, water, smoke, debris) tied to the story. `multisampling={2}`. No heavy `lensblur`, no bloom pass.
+
+**Overlay safe line:** all Blueprint/telemetry/HUD callouts and evidence chips must finish **above `y=1240`** or
+be omitted. The band `y≈1240–1400` is reserved for burned captions; the footer sits below it. Never let a
+callout or chip touch the caption band.
+
+- **Continuous secondary animation in every beat.** The mechanism, particles, debris, water or crowd must keep
+  moving. If only the camera moves, the beat is unfinished.
+- **A visual event every 2.5–3.5 s**, even inside a 5.5 s beat: a new break, a new layer, a new spark burst, a
   light change.
 - **Transitions:** a 16-frame crossfade between scenes plus a skewed accent light wipe. The shared base and the
-  wipe are what make four styles feel like one documentary.
-- **Performance:** `multisampling={2}`, `THREE.Fog` for depth, additive sprites/points for glow, **zero heavy
-  `lensblur`**. The cloud render must stay fast.
+  wipe are what make every bespoke scene feel like one documentary.
 - **No 3D text.** Labels and headlines are DOM/SVG overlays in the shared type system.
 - Never clip the camera into geometry; never let type sit on a busy area without a scrim.
 
@@ -85,6 +109,11 @@ Every beat uses exactly one of these. All are live, all share the palette, all k
   weather event, or everyday object with a strange history. The fact must be visual.
 - **Never repeat a topic.** Check `src/videos/topics.json` and every `src/videos/*` folder before choosing.
   Add the new topic to `topics.json` in the same commit.
+- **Ad-safe topics only.** Never pick a mass-casualty school tragedy, a shooting, a terrorist attack, or a story
+  built on dead children — those trigger YouTube Limited Ads and poison the channel. Prefer wild non-fatal
+  engineering fails, daring heists, bizarre disasters, weird true mysteries, record attempts, animal escapes and
+  infrastructure near-misses. If danger is the point, keep the harm non-fatal and show the mechanism and the
+  aftermath, never bodies, funerals or grieving families.
 - **Facts first.** `SCRIPT.md` opens with a facts table and at least one reliable source URL per key claim.
   If a number cannot be sourced, cut it.
 - **Shape (beats):** tension/stakes hook (one line, never the resolution) → place/time/scale → three escalating
@@ -152,6 +181,8 @@ One permanent narrator for every episode. See `make_voice.py`.
   no shadow copy, no second language line).
 - The composition itself draws **no captions and no lower-third dialogue**. Captions are burned once into the
   final mux with `scripts/captions.py` → ASS → ffmpeg `subtitles=`.
+- **The caption band is reserved.** `y≈1240–1400` belongs to burned captions only. Telemetry, blueprint
+  callouts, evidence chips and HUD labels must finish above `y=1240` or be omitted.
 - Readable at 390 px wide; line never wider than 88% of the frame.
 
 ---
@@ -202,7 +233,8 @@ Never commit rendered MP4s, `out/`, `audio/*.wav` (except the 10 s reference), o
 
 - picks a fresh true US story with `opencode run` and the NVIDIA endpoint (`NVIDIA_API_KEY`),
 - uses **`nvidia/z-ai/glm-5.3-flash`** at `reasoningEffort: high`, 2 attempts, 120-minute attempt timeout,
-- generates `SCRIPT.md`, `audio/voice.wav`, `audio/words.json`, `audio/mix.wav` and a new composition,
+- generates `SCRIPT.md`, `audio/voice.wav`, `audio/words.json`, `audio/mix.wav` and a new composition with
+  bespoke story-specific scenes (never template imports or generic stand-ins),
 - gates `out/all_shots_sheet.jpg` with `sheet_qa.py` + `tsc --noEmit`, commits and pushes,
 - renders through Coldframe (`--chunks 20`), muxes audio, burns captions,
 - publishes a GitHub Release and POSTs the JSON to `MAKE_WEBHOOK_URL`.
@@ -217,9 +249,11 @@ if QA fails. Manual test: **Actions → auto short → Run workflow**.
 
 1. Topic + facts + sources → `SCRIPT.md` (US units, fifth-grade English).
 2. `python make_voice.py SCRIPT.md` → `audio/voice.wav` + `audio/words.json` (cloud clone or dynamic Kokoro).
-3. Copy `src/videos/dryly-template/` into `src/videos/<name>/`, write the beat plan in `beats.ts`, register the
+3. Create `src/videos/<name>/` from scratch: write the `BEATS` manifest, bespoke `scenes/` for this story, and a
+   `Story.tsx` that maps those scenes. Never copy the template folder or import its scenes. Register the
    composition in `src/Root.tsx`.
-4. Build 8–12 live beats across the four visual languages; every beat gets a camera move and secondary motion.
+4. Build 8–12 bespoke live beats; every beat gets a dramatic camera move, rim lighting, particles and
+   continuous secondary motion. No generic stand-ins, no static shots.
 5. `python templates/audio/mix.py` → `audio/mix.wav` with the 0.5 s fade-out.
 6. Generate the sheet → run `sheet_qa.py` + `./node_modules/.bin/tsc --noEmit` → fix → commit/push →
    Coldframe 20 → mux → captions → QA.
