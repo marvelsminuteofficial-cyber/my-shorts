@@ -1,47 +1,37 @@
-# SCRIPT — New London, Texas (Dryly Told)
-
-In March 1937, a rich Texas school district tapped a free oil-field waste gas line to heat its
-new million-dollar school. The raw gas was odorless, a leak hid in the crawlspace for weeks, and
-one spark took the building down. Within weeks, Texas required odorant in natural gas — the
-rotten-egg smell in every leak today is this disaster's receipt.
+# Dryly Told — Exploding Whale (Florence, Oregon, 1970)
 
 ## Facts
 
-| Claim | Value | Source URL |
+| Claim | Value | Source |
 |---|---|---|
-| Explosion at the London School, New London, Texas | March 18, 1937, 3:17 pm | https://en.wikipedia.org/wiki/New_London_School_explosion |
-| School construction cost (1932), steel and concrete | $1 million | https://en.wikipedia.org/wiki/New_London_School_explosion |
-| School board overrode the architect's boiler/steam plan | 72 gas heaters installed | https://en.wikipedia.org/wiki/New_London_School_explosion |
-| Early 1937: board canceled its gas contract and tapped Parade Gasoline's residue line | free "raw" waste gas | https://en.wikipedia.org/wiki/New_London_School_explosion |
-| Untreated gas is odorless and colorless; leak built up in the crawlspace | crawlspace ran 253 feet along the facade | https://en.wikipedia.org/wiki/New_London_School_explosion |
-| Students had complained of headaches for some time | unheeded | https://en.wikipedia.org/wiki/New_London_School_explosion |
-| Ignition: instructor Lemmie R. Butler switched on an electric sander | 3:17 pm | https://en.wikipedia.org/wiki/New_London_School_explosion |
-| Two-ton concrete block thrown 200 feet onto a 1936 Chevrolet | 200 ft | https://en.wikipedia.org/wiki/New_London_School_explosion |
-| Estimated killed | 294 (majority grades 5–11) | https://en.wikipedia.org/wiki/New_London_School_explosion |
-| Walter Cronkite, on scene for United Press | his first major national story | https://en.wikipedia.org/wiki/New_London_School_explosion |
-| Texas legislature, weeks later: Railroad Commission empowered to require odorization; mercaptan (thiol) added to natural gas | within weeks, 1937 | https://en.wikipedia.org/wiki/New_London_School_explosion |
-| Texas Engineering Registration Act, 1937 (professional licensing of engineers) | 1937 | https://en.wikipedia.org/wiki/New_London_School_explosion |
+| Beaching date and place | November 9, 1970, Florence, Oregon | https://en.wikipedia.org/wiki/Exploding_whale |
+| Species and length | Sperm whale, 45 feet long | https://en.wikipedia.org/wiki/Exploding_whale |
+| Carcass weight | About 8 short tons (16,000 lb) | https://en.wikipedia.org/wiki/Exploding_whale |
+| Beach jurisdiction | Oregon Highway Division (now ODOT), which consulted the U.S. Navy | https://en.wikipedia.org/wiki/Exploding_whale |
+| Engineer in charge | George Thornton; picked because his supervisor had gone hunting | https://en.wikipedia.org/wiki/Exploding_whale |
+| Charge size | One-half short ton of dynamite (about 20 cases) | https://en.wikipedia.org/wiki/Exploding_whale |
+| Veteran's warning | 20 sticks (8.4 lb) would have sufficed; advice went unheeded | https://en.wikipedia.org/wiki/Exploding_whale |
+| Detonation | November 12, 1970, 3:45 p.m. | https://en.wikipedia.org/wiki/Exploding_whale |
+| Blubber throw distance | Up to 800 feet away | https://en.wikipedia.org/wiki/Exploding_whale |
+| Car damage | Falling blubber crushed the roof of Walter Umenhofer's brand-new car ("Get a Whale of a Deal" promotion) | https://en.wikipedia.org/wiki/Exploding_whale |
+| Scavenger birds | Hoped to eat the remains; did not appear, possibly scared off by the noise | https://en.wikipedia.org/wiki/Exploding_whale |
+| Aftermath | Most of the carcass remained; workers cleared it away | https://en.wikipedia.org/wiki/Exploding_whale |
+| Current policy | Oregon State Parks buries whale carcasses where they land | https://en.wikipedia.org/wiki/Exploding_whale |
 
 ## Voice script
 
-In 1937, a rich Texas school heated its students with a gas nobody could smell.
-New London sat on an oil field. The money followed.
-The school cost a million. The board skipped steam heat for seventy-two cheap gas heaters.
-Then it tapped the oil field's waste gas line. For free.
-Raw gas is odorless. A leak hid in a crawlspace below the school for weeks.
-Students complained about headaches. Nobody asked why.
-At 3:17 on March 18, a shop teacher flipped a switch. One spark.
-The school lifted and fell. A two-ton slab crushed a car two hundred feet away.
-About three hundred students and teachers died.
-Texas made odor a law. Every gas pipe now carries mercaptan, the rotten-egg smell.
-The stink near your stove was never in the gas. It is a message from New London.
-
-## Notes
-
-- Not in `src/videos/topics.json` and not covered by `short1` (molasses), `bridge` (Tacoma Narrows),
-  `lake-peigneur`, or `centralia`: this is an invisible-gas engineering failure with a living receipt
-  (the odorant in every gas line today), not a flood, a resonance failure, a drained lake, or a mine fire.
-- US units only (two-ton slab, two hundred feet); no metric spoken.
-- 140 spoken words → ≈52.8 s speech + scripted gaps ≈ 55–56 s, inside the 1500–1740 frame window.
-- The two-ton slab onto the parked Chevrolet and the 253-foot crawlspace are verified in the Wikipedia
-  extract; the death toll is stated as an estimate ("about three hundred").
+A dead whale sat on an Oregon beach for three days, and the smell was the easy problem.
+November 1970. A 45-foot sperm whale washed ashore at Florence.
+It weighed eight tons and got worse by the hour.
+Oregon beaches belonged to the Highway Division, so it got the job.
+The engineer was picked because his boss had gone hunting.
+He chose half a ton of dynamite.
+An explosives veteran said twenty sticks would do.
+He was ignored.
+The charge went off at 3:45 p.m. on November 12.
+Blubber rained down up to 800 feet away.
+One chunk crushed the roof of a brand-new car.
+The plan called for seagulls to eat the rest.
+The birds were too scared to land.
+Most of the whale was still there, waiting for shovels.
+Today, Oregon buries whales where they land, quietly.

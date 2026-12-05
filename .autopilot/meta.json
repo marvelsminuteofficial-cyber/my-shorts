@@ -1,8 +1,8 @@
 {
-  "slug": "newlondon",
-  "composition": "NewLondon",
-  "title": "The Explosion That Made Every Gas Leak Smell Like Rotten Eggs",
-  "description": "In 1937, a rich East Texas school district tapped a free oil-field waste gas line to heat its new million-dollar school. The raw gas was odorless, a leak hid in the crawlspace for weeks, and one spark from a shop sander destroyed the building and killed about 300 students and teachers. Within weeks Texas required mercaptan in natural gas — the rotten-egg smell in every leak today is this disaster's receipt.",
+  "slug": "exploding-whale",
+  "composition": "ExplodingWhale",
+  "title": "The State That Blew Up a Whale With Half a Ton of Dynamite",
+  "description": "In November 1970, a rotting 45-foot sperm whale washed ashore at Florence, Oregon, and the state Highway Division decided the fix was half a ton of dynamite. The blast threw blubber up to 800 feet, crushed the roof of a brand-new car, scared off every seagull assigned to eat the leftovers, and left most of the whale still on the beach. Today Oregon buries whales where they land.",
   "beats": 11,
-  "durationSeconds": 56.0
+  "durationSeconds": 51.0
 }

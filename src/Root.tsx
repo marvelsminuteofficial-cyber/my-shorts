@@ -6,6 +6,7 @@ import { DrylyStory, DRYLY_VIDEO } from "./videos/dryly-template/Story";
 import { DrylyStory as PeigneurStory, DRYLY_VIDEO as PEIGNEUR_VIDEO } from "./videos/lake-peigneur/Story";
 import { DrylyStory as CentraliaStory, DRYLY_VIDEO as CENTRALIA_VIDEO } from "./videos/centralia/Story";
 import { DrylyStory as NewLondonStory, DRYLY_VIDEO as NEWLONDON_VIDEO } from "./videos/newlondon/Story";
+import { ExplodingWhaleStory, EXPLODING_WHALE_VIDEO } from "./videos/exploding-whale/Story";
 
 export const RemotionRoot: React.FC = () => {
   return (
@@ -66,6 +67,15 @@ export const RemotionRoot: React.FC = () => {
         fps={NEWLONDON_VIDEO.fps}
         width={NEWLONDON_VIDEO.width}
         height={NEWLONDON_VIDEO.height}
+      />
+      {/* Florence, Oregon, 1970: the whale disposal plan that needed less dynamite. */}
+      <Composition
+        id="ExplodingWhale"
+        component={ExplodingWhaleStory}
+        durationInFrames={EXPLODING_WHALE_VIDEO.durationInFrames}
+        fps={EXPLODING_WHALE_VIDEO.fps}
+        width={EXPLODING_WHALE_VIDEO.width}
+        height={EXPLODING_WHALE_VIDEO.height}
       />
     </>
   );

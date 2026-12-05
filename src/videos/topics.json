@@ -36,6 +36,13 @@
       "composition": "NewLondon",
       "title": "The Explosion That Made Every Gas Leak Smell Like Rotten Eggs",
       "date": "2026-12-04"
+    },
+    {
+      "slug": "exploding-whale",
+      "folder": "src/videos/exploding-whale",
+      "composition": "ExplodingWhale",
+      "title": "The State That Blew Up a Whale With Half a Ton of Dynamite",
+      "date": "2026-12-05"
     }
   ]
 }
