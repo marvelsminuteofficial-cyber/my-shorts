@@ -6,7 +6,7 @@ name: auto short
 
 on:
   schedule:
-    - cron: "30 3 * * *"
+    - cron: "0 23 * * *"
   workflow_dispatch:
     inputs:
       ping_only:
