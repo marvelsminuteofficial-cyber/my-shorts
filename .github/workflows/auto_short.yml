@@ -65,7 +65,7 @@ jobs:
     name: write episode
     if: ${{ !(github.event_name == 'workflow_dispatch' && inputs.ping_only == true) }}
     runs-on: ubuntu-latest
-    timeout-minutes: 280
+    timeout-minutes: 335
     outputs:
       sha: ${{ steps.push.outputs.sha }}
       slug: ${{ steps.meta.outputs.slug }}
@@ -149,22 +149,22 @@ jobs:
 
       - name: Write the episode
         id: write
-        timeout-minutes: 250
+        timeout-minutes: 325
         continue-on-error: false
         run: |
           set -euo pipefail
 
           PROMPT="$(cat .github/prompts/auto_short.md)"
-          # 3-tier fallback: one attempt per model, 30 s apart, clean checkout between failed tiers.
-          MODELS=(
-            "nvidia/moonshotai/kimi-k3.1-pro|45m"
-            "nvidia/stepfun-ai/step-5-preview|90m"
-            "nvidia/z-ai/glm-5.3-flash|90m"
+          # 2-tier fallback: Step 5 Preview gets one 3-hour attempt, then GLM-5.3-Flash gets two
+          # 70-minute attempts. Every failed attempt resets the checkout and sleeps 45 s before the next.
+          TIERS=(
+            "nvidia/stepfun-ai/step-5-preview|180m|1"
+            "nvidia/z-ai/glm-5.3-flash|70m|2"
           )
-          SLEEP=30
+          SLEEP=45
 
           reset_workspace() {
-            # Each tier starts from a clean checkout. This drops a half-written SCRIPT.md, a partial
+            # Each attempt starts from a clean checkout. This drops a half-written SCRIPT.md, a partial
             # src/videos/<slug>, and a stale .autopilot/meta.json so "created yet" means this attempt.
             git reset --hard HEAD >/dev/null 2>&1 || true
             git clean -fd >/dev/null 2>&1 || true
@@ -213,24 +213,35 @@ jobs:
           }
 
           tier=0
-          for entry in "${MODELS[@]}"; do
+          for entry in "${TIERS[@]}"; do
             model="${entry%%|*}"
-            attempt_timeout="${entry##*|}"
+            rest="${entry#*|}"
+            attempt_timeout="${rest%%|*}"
+            attempts="${rest##*|}"
             tier=$((tier + 1))
-            echo "::notice::Tier $tier/${#MODELS[@]}: $model (timeout $attempt_timeout)"
+            echo "::notice::Tier $tier/${#TIERS[@]}: $model ($attempts attempt(s), timeout $attempt_timeout each)"
 
-            if try_model "$model" "$attempt_timeout"; then
-              exit 0
-            fi
+            attempt=0
+            while [ "$attempt" -lt "$attempts" ]; do
+              attempt=$((attempt + 1))
+              echo "::notice::Tier $tier attempt $attempt/$attempts: $model (timeout $attempt_timeout)"
+              if try_model "$model" "$attempt_timeout"; then
+                exit 0
+              fi
 
-            if [ "$tier" -lt "${#MODELS[@]}" ]; then
-              reset_workspace
-              echo "Tier $tier failed; sleeping ${SLEEP}s before tier $((tier + 1))..."
-              sleep "$SLEEP"
-            fi
+              if [ "$attempt" -lt "$attempts" ]; then
+                reset_workspace
+                echo "Tier $tier attempt $attempt/$attempts failed; sleeping ${SLEEP}s before retry..."
+                sleep "$SLEEP"
+              elif [ "$tier" -lt "${#TIERS[@]}" ]; then
+                reset_workspace
+                echo "Tier $tier failed; sleeping ${SLEEP}s before tier $((tier + 1))..."
+                sleep "$SLEEP"
+              fi
+            done
           done
 
-          echo "::error::all ${#MODELS[@]} model tiers failed; .autopilot/meta.json was not created."
+          echo "::error::all ${#TIERS[@]} model tiers failed; .autopilot/meta.json was not created."
           exit 1
 
       - name: Read the contract

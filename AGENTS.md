@@ -287,7 +287,9 @@ Never commit rendered MP4s, `out/`, `audio/*.wav` (except the 10 s reference), o
 `.github/workflows/auto_short.yml` runs at **09:00 IST** (`30 3 * * *`) and on demand:
 
 - picks a fresh true US story with `opencode run` and the NVIDIA endpoint (`NVIDIA_API_KEY`),
-- uses **`nvidia/z-ai/glm-5.3-flash`** at `reasoningEffort: high`, 2 attempts, 120-minute attempt timeout,
+- uses **`nvidia/stepfun-ai/step-5-preview`** at `reasoningEffort: high` for one 180-minute attempt, then
+  **`nvidia/z-ai/glm-5.3-flash`** at `reasoningEffort: high` for two 70-minute attempts, with a 45-second
+  sleep and a clean checkout between failed attempts,
 - generates `SCRIPT.md`, `audio/voice.wav`, `audio/words.json`, `audio/mix.wav` and a new composition with
   bespoke story-specific scenes, a story atmosphere palette, procedural materials, soft shadows, ACES tone
   mapping and no overlay chrome,
@@ -295,7 +297,7 @@ Never commit rendered MP4s, `out/`, `audio/*.wav` (except the 10 s reference), o
 - renders through Coldframe (`--chunks 20`), muxes audio, burns captions,
 - publishes a GitHub Release and POSTs the JSON to `MAKE_WEBHOOK_URL`.
 
-Timeouts: write step 250 minutes, build job 280 minutes, render job 120 minutes. The workflow must never reuse
+Timeouts: write step 325 minutes, build job 335 minutes, render job 120 minutes. The workflow must never reuse
 a topic in `src/videos/topics.json`, must fail loudly if the sheet is missing, and must stop before publishing
 if QA fails. Manual test: **Actions → auto short → Run workflow**.
 
