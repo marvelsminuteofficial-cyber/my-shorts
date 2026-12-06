@@ -1,8 +1,8 @@
 {
-  "slug": "citicorp",
-  "composition": "Citicorp",
-  "title": "The Skyscraper That Was Secretly Fixed at Night",
-  "description": "New York's Citicorp Center stood on four mid-side stilts because a church owned the corner, and its wind braces went up with bolted joints instead of welded ones. In 1978 a student's question about corner winds exposed joints loaded to 160 percent of their capacity, so welders quietly plated the tower at night while Hurricane Ella headed for Manhattan. The city never heard a word until 1995.",
-  "beats": 10,
-  "durationSeconds": 53.3
+  "slug": "goldsboro",
+  "composition": "Goldsboro",
+  "title": "The Two H-Bombs That Fell on a North Carolina Farm",
+  "description": "At 12:35 a.m. on January 24, 1961, a leaking B-52 broke up over Faro, North Carolina and dropped two Mark 39 hydrogen bombs, each good for 3.8 megatons. One bomb ran its whole firing chain and stopped dead at a single low-voltage safe switch; the other buried its fusion stage a hundred eighty feet under a plowed field, where it still sits. Engineers later wrote that one switch stood between America and catastrophe.",
+  "beats": 12,
+  "durationSeconds": 52.9
 }

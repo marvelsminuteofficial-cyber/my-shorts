@@ -8,6 +8,7 @@ import { DrylyStory as CentraliaStory, DRYLY_VIDEO as CENTRALIA_VIDEO } from "./
 import { DrylyStory as NewLondonStory, DRYLY_VIDEO as NEWLONDON_VIDEO } from "./videos/newlondon/Story";
 import { ExplodingWhaleStory, EXPLODING_WHALE_VIDEO } from "./videos/exploding-whale/Story";
 import { CiticorpStory, CITICORP_VIDEO } from "./videos/citicorp/Story";
+import { GoldsboroStory, GOLDSBORO_VIDEO } from "./videos/goldsboro/Story";
 
 export const RemotionRoot: React.FC = () => {
   return (
@@ -86,6 +87,15 @@ export const RemotionRoot: React.FC = () => {
         fps={CITICORP_VIDEO.fps}
         width={CITICORP_VIDEO.width}
         height={CITICORP_VIDEO.height}
+      />
+      {/* Faro, North Carolina, 1961: the two hydrogen bombs and the one switch that stayed safe. */}
+      <Composition
+        id="Goldsboro"
+        component={GoldsboroStory}
+        durationInFrames={GOLDSBORO_VIDEO.durationInFrames}
+        fps={GOLDSBORO_VIDEO.fps}
+        width={GOLDSBORO_VIDEO.width}
+        height={GOLDSBORO_VIDEO.height}
       />
     </>
   );

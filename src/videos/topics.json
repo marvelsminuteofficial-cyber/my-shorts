@@ -50,6 +50,13 @@
       "composition": "Citicorp",
       "title": "The Skyscraper That Was Secretly Fixed at Night",
       "date": "2026-12-06"
+    },
+    {
+      "slug": "goldsboro",
+      "folder": "src/videos/goldsboro",
+      "composition": "Goldsboro",
+      "title": "The Two H-Bombs That Fell on a North Carolina Farm",
+      "date": "2026-12-06"
     }
   ]
 }
