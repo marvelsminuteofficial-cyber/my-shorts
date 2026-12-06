@@ -155,13 +155,16 @@ jobs:
           set -euo pipefail
 
           PROMPT="$(cat .github/prompts/auto_short.md)"
-          MODEL="nvidia/z-ai/glm-5.3-flash"
-          ATTEMPTS=2
+          # 3-tier fallback: one attempt per model, 30 s apart, clean checkout between failed tiers.
+          MODELS=(
+            "nvidia/moonshotai/kimi-k3.1-pro|45m"
+            "nvidia/stepfun-ai/step-5-preview|90m"
+            "nvidia/z-ai/glm-5.3-flash|90m"
+          )
           SLEEP=30
-          ATTEMPT_TIMEOUT=120m
 
           reset_workspace() {
-            # Each attempt starts from a clean checkout. This drops a half-written SCRIPT.md, a partial
+            # Each tier starts from a clean checkout. This drops a half-written SCRIPT.md, a partial
             # src/videos/<slug>, and a stale .autopilot/meta.json so "created yet" means this attempt.
             git reset --hard HEAD >/dev/null 2>&1 || true
             git clean -fd >/dev/null 2>&1 || true
@@ -171,56 +174,63 @@ jobs:
 
           try_model() {
             local model="$1"
-            local attempt rc log
-            for attempt in $(seq 1 "$ATTEMPTS"); do
-              log="$(mktemp)"
-              echo "::group::$model - attempt $attempt/$ATTEMPTS"
-              set +e
-              timeout --kill-after=30s "$ATTEMPT_TIMEOUT" \
-                opencode run \
-                  --agent build \
-                  --model "$model" \
-                  --auto \
-                  "$PROMPT" 2>&1 | tee "$log"
-              rc=${PIPESTATUS[0]}
-              set -e
-              echo "::endgroup::"
+            local attempt_timeout="$2"
+            local rc log
+            log="$(mktemp)"
+            echo "::group::$model (timeout $attempt_timeout)"
+            set +e
+            timeout --kill-after=30s "$attempt_timeout" \
+              opencode run \
+                --agent build \
+                --model "$model" \
+                --auto \
+                "$PROMPT" 2>&1 | tee "$log"
+            rc=${PIPESTATUS[0]}
+            set -e
+            echo "::endgroup::"
 
-              if [ "$rc" -eq 0 ] && [ -s .autopilot/meta.json ]; then
-                echo "$model" > .autopilot/model.txt
-                echo "::notice::$model completed the episode on attempt $attempt/$ATTEMPTS"
-                rm -f "$log"
-                return 0
-              fi
-
-              if grep -qiE "service unavailable|temporarily overloaded|overloaded|503|429|rate.?limit" "$log"; then
-                echo "::warning::$model hit a transient provider error (attempt $attempt/$ATTEMPTS, exit $rc)"
-              elif [ "$rc" -eq 124 ]; then
-                echo "::warning::$model timed out after $ATTEMPT_TIMEOUT (attempt $attempt/$ATTEMPTS)"
-              elif [ "$rc" -eq 0 ]; then
-                echo "::warning::$model exited 0 but did not write .autopilot/meta.json (attempt $attempt/$ATTEMPTS)"
-              else
-                echo "::warning::$model failed (attempt $attempt/$ATTEMPTS, exit $rc)"
-              fi
-              echo "----- last 20 log lines -----"
-              tail -n 20 "$log" || true
-              echo "-----------------------------"
+            if [ "$rc" -eq 0 ] && [ -s .autopilot/meta.json ]; then
+              echo "$model" > .autopilot/model.txt
+              echo "::notice::$model completed the episode"
               rm -f "$log"
+              return 0
+            fi
 
-              if [ "$attempt" -lt "$ATTEMPTS" ]; then
-                reset_workspace
-                echo "Sleeping ${SLEEP}s before retry..."
-                sleep "$SLEEP"
-              fi
-            done
+            if grep -qiE "service unavailable|temporarily overloaded|overloaded|503|429|rate.?limit" "$log"; then
+              echo "::warning::$model hit a transient provider error (exit $rc)"
+            elif [ "$rc" -eq 124 ]; then
+              echo "::warning::$model timed out after $attempt_timeout"
+            elif [ "$rc" -eq 0 ]; then
+              echo "::warning::$model exited 0 but did not write .autopilot/meta.json"
+            else
+              echo "::warning::$model failed (exit $rc)"
+            fi
+            echo "----- last 20 log lines -----"
+            tail -n 20 "$log" || true
+            echo "-----------------------------"
+            rm -f "$log"
             return 1
           }
 
-          if try_model "$MODEL"; then
-            exit 0
-          fi
+          tier=0
+          for entry in "${MODELS[@]}"; do
+            model="${entry%%|*}"
+            attempt_timeout="${entry##*|}"
+            tier=$((tier + 1))
+            echo "::notice::Tier $tier/${#MODELS[@]}: $model (timeout $attempt_timeout)"
 
-          echo "::error::$MODEL failed after $ATTEMPTS attempts; .autopilot/meta.json was not created."
+            if try_model "$model" "$attempt_timeout"; then
+              exit 0
+            fi
+
+            if [ "$tier" -lt "${#MODELS[@]}" ]; then
+              reset_workspace
+              echo "Tier $tier failed; sleeping ${SLEEP}s before tier $((tier + 1))..."
+              sleep "$SLEEP"
+            fi
+          done
+
+          echo "::error::all ${#MODELS[@]} model tiers failed; .autopilot/meta.json was not created."
           exit 1
 
       - name: Read the contract

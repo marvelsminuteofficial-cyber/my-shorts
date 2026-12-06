@@ -21,6 +21,16 @@
             "max": { "reasoningEffort": "max" }
           }
         },
+        "stepfun-ai/step-5-preview": {
+          "name": "Step 5 Preview (NVIDIA)",
+          "limit": { "context": 1048576, "output": 65536 },
+          "options": {
+            "reasoningEffort": "high"
+          },
+          "variants": {
+            "high": { "reasoningEffort": "high" }
+          }
+        },
         "z-ai/glm-5.3-flash": {
           "name": "GLM-5.3-Flash (NVIDIA)",
           "limit": { "context": 1000000, "output": 131072 },
