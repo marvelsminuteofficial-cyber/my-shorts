@@ -1,7 +1,7 @@
 # AGENTS.md — Dryly Told permanent rules
 
-Every short in `E:\my-shorts` is an episode of **Dryly Told**: a true, US-interesting story told as a dark
-studio documentary in Remotion + Three.js. These rules apply to every composition under `src/videos/<name>/`,
+Every short in `E:\my-shorts` is an episode of **Dryly Told**: a true, US-interesting story told as a bright,
+cinematic 3D explainer in Remotion + Three.js. These rules apply to every composition under `src/videos/<name>/`,
 every script, every voice take, every render and every upload. They override the generic `faceless-shorts`,
 `motion-direction` and `cartoon-3d-short` skill instructions wherever the two disagree.
 
@@ -18,37 +18,52 @@ another skill, this file wins.
 
 ## 0. The brand in one paragraph
 
-Deep space navy, glowing cyan data, warm amber routes, alert coral failures. Every episode is a **bespoke
-miniature of its own subject**: the actual pipes, crawlspaces, switch panels, roofs, vehicles, terrain or rooms,
-built from scratch in Three.js, with a camera that pushes, orbits, dives and shakes. Nothing is a generic
-stand-in — no borrowed template scenes, no stock gears, no dollhouse. The narration is dry, specific and
-unhurried; the jokes are the real facts. No hype, no shouting, no AI-generated imagery, no static index cards.
-A short is **50–58 seconds**, vertical 1080×1920 at 30 fps, US units, one narrator, one caption layer.
+**Bright cinematic 3D, no overlay clutter.** Every episode is a **bespoke miniature of its own subject**: the
+actual pipes, crawlspaces, switch panels, roofs, vehicles, terrain or rooms, built from scratch in Three.js with
+procedural materials, soft shadows and bright three-point lighting. The camera never parks: it starts wide, then
+pushes or sweeps 90–150° into the hero detail, carrying the story through one continuous 3D world. The only
+persistent text is the burned lower-third caption. No pill badge, no headline stack, no subtitle, no telemetry
+bars, no footer. The narration is dry, specific and unhurried; sentence one lands mid-crisis. A short is
+**50–58 seconds**, vertical 1080×1920 at 30 fps, US units, one narrator, one caption layer.
 
 ---
 
 ## 1. Core visual identity
 
+### 1.1 Story atmosphere palette — never one sky for every video
+
+**Hard ban: the same `#070B14` dark-navy sky in every episode.** Each episode picks a bright, vibrant
+atmosphere palette that belongs to its story. One atmosphere dominates the sky, ambient light and fog; the
+accents stay consistent across episodes.
+
+| Atmosphere | Hex | Story examples |
+|---|---|---|
+| Bright coastal daylight | `#8ECAE6` | harbour, levee, bridge, beach, sea rescue |
+| Golden-hour desert | `#E9C46A` | desert, dust bowl, canyon, salt flat |
+| Stormy teal | `#1D3557` | hurricane, flood, shipwreck, rain |
+| Industrial slate | `#2B2D42` | factory, mine, refinery, rail yard |
+| Icy arctic | `#CAF0F8` | blizzard, glacier, icebreaker, polar |
+| Wildfire amber | `#F4A261` | fire, drought, heatwave, volcano |
+| Forest green | `#2A9D8F` | woodland, cave, jungle, river |
+| Night city violet | `#5A4FCF` | heist, blackout, neon, urban |
+
 | Role | Hex | Use |
 |---|---|---|
-| Deep space navy | `#070B14` | every background, fog, negative space |
-| Raised panel | `#0B1424` | plinths, panels, scrims |
-| Glowing cyan | `#38BDF8` | data, edges, water, atmosphere, secondary highlights |
-| Warm amber | `#F59E0B` | routes, pins, mechanism highlight, active caption word |
+| Ink | `#0B1220` | shadows, outlines, deep negative space — never the whole sky |
+| Glowing cyan | `#38BDF8` | data, water, edges, secondary highlights |
+| Warm amber | `#F59E0B` | hero object, route, motion, active caption word |
 | Alert coral | `#EF4444` | heat, failure, danger, the one alarm |
-| Studio white | `#F8FAFC` | headlines, chips, captions |
-| Muted blue-grey | `#94A7C4` | body copy, kickers, labels |
+| Studio white | `#F8FAFC` | captions and brief floating labels |
 
-- **One base for every scene.** `#070B14` is the floor of the film. Bespoke scenes are lenses on the same
-  studio, never separate videos.
-- **Cyan = structure. Amber = motion. Coral = failure.** Coral is rationed to one real event per beat.
-- **Type:** Inter Black uppercase headlines (60–90 px), mono kickers/chips (19–23 px), muted supporting line
-  (31 px), white captions (burned later). One accent word per headline.
-- **Chrome:** thin cyan frame, corner ticks, a left measurement rail, footer with `DRYLY TOLD` and the scene id.
+- **The sky is the story's atmosphere, not a house style.** The channel is recognised by the camera, the
+  materials, the type and the dry voice — not by one repeated background.
+- **Cyan = structure. Amber = hero/motion. Coral = failure.** Coral is rationed to one real event per beat.
 - **No cream paper, plum ink, cork, manila, mustard gold, mascot, or paper textures.** They are retired.
 - **No pure black, no glossy PBR, no reflections, no environment maps, no bloom pass, no heavy lens blur.**
+- Glow is additive light on emissive geometry (points, sprites, emissive materials). Gradients are atmosphere
+  only: sky, scrims, vignette, scan bands. Never a decorative panel fill.
 
-### 1.1 Bespoke scenes only — the template is not a scene library
+### 1.2 Bespoke scenes only — the template is not a scene library
 
 **Hard ban.** Never import, copy or adapt `src/videos/dryly-template/scenes/*` (`GlobeScene`, `LayersScene`,
 `BlueprintScene`, `CutawayScene`), `plates.tsx`, or any pre-built scene from another episode. Do not
@@ -68,38 +83,69 @@ story's actual subject. The scene vocabulary comes from the facts:
 If a beat cannot show the real mechanism, build the closest physical model of it. A generic blueprint or
 dollhouse is a failed beat.
 
-### 1.2 Cinematic camera law — no gentle pans, no static angles
+**One continuous world per episode.** Build the set once and move the camera through it. Adjacent beats are
+camera positions inside the same 3D world — wide establishing shot → tight detail → wide aftermath — not a
+series of unrelated sets. Cut to a new world only when the story changes location.
 
-Every beat is directed like a trailer shot, not a slide. Each beat MUST use at least one dramatic 3D camera
-move, and most beats should combine two:
+### 1.3 Cinematic camera law — never still, never parked
 
-- **Snap push-in:** FOV or dolly slams toward the subject in 8–14 frames, then settles with a tiny overshoot.
-- **Sweeping orbital arc:** at least 90–180° around the subject, with the horizon tilting.
-- **Low-angle hero tilt:** camera drops below the subject and looks up, so it towers.
+Every beat is one bold, continuous camera move with cubic or exponential easing. No gentle pans, no static
+angles, no locked-off plates.
+
+- **Wide → hero push-in:** start far and wide, then accelerate aggressively into the hero detail over 8–20
+  frames. Hold the detail with a slow drift, never a freeze.
+- **Sweeping orbital arc:** sweep or orbit 90–150° around the subject, travelling from one focal point
+  directly to the next, with the horizon tilting. A 10° pan is not a sweep.
+- **Low-angle hero tilt:** drop below the subject and look up so it towers.
 - **Pull-back reveal:** start tight on a detail, then retreat to expose the scale of the failure.
 - **Crash zoom / whip pan:** for a cut, or for a number that lands.
+- **World continuity:** the camera travels through one continuous set. Match-cut on camera motion when
+  moving between beats inside that world; do not cut to a new generic set unless the location changes.
+- **No parked camera:** if translation and rotation are both constant for more than 8 frames, the beat is
+  broken.
 
 **Impact choreography:** every explosion, collision, burst or collapse gets a decaying camera shake:
 `shakeX = sin(t * 90) * amp`, `shakeY = cos(t * 77) * amp`, with `amp` falling to zero over 10–16 frames,
-plus a 2–4 frame exposure flash. Camera shake is mandatory on impacts and optional elsewhere. Never a gentle
-sine pan, never a locked-off plate, never a linear robot move.
+plus a 2–4 frame exposure flash. Camera shake is mandatory on impacts and optional elsewhere.
 
-**Light and air:** Three.js rim lighting on every hero object (a strong cyan/amber back light plus a low fill)
-so silhouettes read against `#070B14`; `THREE.Fog` for depth; at least one dynamic particle system per beat
-(sparks, dust, water, smoke, debris) tied to the story. `multisampling={2}`. No heavy `lensblur`, no bloom pass.
+**Motion law:** a visual event every 2.5–3.5 s, even inside a 5.5 s beat — a new break, a new layer, a new
+spark burst, a light change. Every beat also has continuous secondary animation: the mechanism, particles,
+debris, water, smoke or crowd keeps moving. If only the camera moves, the beat is unfinished.
 
-**Overlay safe line:** all Blueprint/telemetry/HUD callouts and evidence chips must finish **above `y=1240`** or
-be omitted. The band `y≈1240–1400` is reserved for burned captions; the footer sits below it. Never let a
-callout or chip touch the caption band.
+**Transitions:** a 12–16-frame crossfade only when the world or location changes; inside one continuous world,
+prefer a camera-driven match cut. The skewed accent wipe is optional, never a crutch.
 
-- **Continuous secondary animation in every beat.** The mechanism, particles, debris, water or crowd must keep
-  moving. If only the camera moves, the beat is unfinished.
-- **A visual event every 2.5–3.5 s**, even inside a 5.5 s beat: a new break, a new layer, a new spark burst, a
-  light change.
-- **Transitions:** a 16-frame crossfade between scenes plus a skewed accent light wipe. The shared base and the
-  wipe are what make every bespoke scene feel like one documentary.
-- **No 3D text.** Labels and headlines are DOM/SVG overlays in the shared type system.
-- Never clip the camera into geometry; never let type sit on a busy area without a scrim.
+### 1.4 Lighting, materials and shadows — bright Blender-style
+
+- **Tone mapping:** `ACESFilmicToneMapping` with `toneMappingExposure: 1.15` on the renderer.
+- **Shadows:** enable `shadows` on the Canvas; set `castShadow` on every hero mesh and `receiveShadow` on the
+  ground, floor and walls. Use soft PCF shadows (`shadows="soft"` / `PCFSoftShadowMap`), one shadow-casting
+  key light, and keep the shadow map at 2048 or less.
+- **Never flat single-colour boxes.** Generate lightweight procedural `CanvasTexture` maps at runtime:
+  concrete, brushed steel, wood grain, hazard stripes, water ripples, terrain contours, rust, fabric. Use them
+  as `map`, `roughnessMap`, `bumpMap` or `emissiveMap`; cache and reuse them.
+- **Geometry:** `ExtrudeGeometry`, `LatheGeometry`, `TubeGeometry`, bevelled boxes / `RoundedBox`, and custom
+  `BufferGeometry`. No untextured cube as a hero object.
+- **Lighting:** bright three-point plus hemisphere — hemisphere light at **1.2 or higher**, a strong key
+  `DirectionalLight` at **2.5 or higher**, a coloured rim/back light, and a soft fill. The subject is lit like
+  a Blender product render, not a dark silhouette.
+- **Air:** `THREE.Fog` matched to the atmosphere for depth. `multisampling={2}`. **No heavy `lensblur`, no
+  bloom pass.**
+- **No 3D geometry text.** Brief floating labels are flat 2D sprites or DOM/SVG anchored to a 3D point.
+
+### 1.5 Text law — pure 3D cinema
+
+- **Banned on every beat:** top pill badge, kicker, 2-line headline, 1-line subtitle, body copy, telemetry
+  chip bars, evidence chips, corner labels, footer, source line and scene id. No persistent overlay of any
+  kind.
+- **The only persistent text is the burned lower-third caption** at `y≈1240–1400`. The composition itself
+  draws no captions; they are burned once in the final mux.
+- **At most 1–2 ultra-brief floating labels per beat** (e.g. `1,300 FT`, `BOLTED JOINT`) may appear inside
+  the 3D space when a number truly matters. Rules: ≤ 3 words, 18–24 px equivalent, fade in and out within
+  0.8–1.5 s, anchored to the actual 3D object, never a bar, never a headline, never more than two at once,
+  never in the caption band.
+- **85% or more of the frame is pure 3D.** If a beat needs a headline to make sense, the shot is wrong —
+  rebuild the shot.
 
 ---
 
@@ -116,8 +162,14 @@ callout or chip touch the caption band.
   aftermath, never bodies, funerals or grieving families.
 - **Facts first.** `SCRIPT.md` opens with a facts table and at least one reliable source URL per key claim.
   If a number cannot be sourced, cut it.
-- **Shape (beats):** tension/stakes hook (one line, never the resolution) → place/time/scale → three escalating
-  specifics → the turn or failure → the receipt (who documented it) → one dry callback. 8–12 beats.
+- **Frame 0 is mid-crisis.** The first rendered frame (0.0 s) is already bright, moving and high-contrast:
+  something is falling, bursting, flooding, collapsing, racing or about to fail. No calm establishing shot, no
+  fade-in from black, no title card, no academic wide. The first spoken sentence lands at once with extreme
+  danger, absurdity or a high-stakes mystery in plain fifth-grade English; it opens a question and never
+  reveals the outcome.
+- **First 1.5 s:** one clear hero object, one bold camera move already in progress, one visible stakes cue.
+- **Shape (beats):** cold open in crisis → place/time/scale → three escalating specifics → the turn or failure
+  → the receipt (who documented it) → one dry callback. 8–12 beats.
 - **Hook law:** sentence 1 opens a question (danger, absurdity, money, humiliation, a deadline, an impossible
   problem). It never summarises the twist or the outcome. The middle beats explain the mechanism; the last line
   is a dry callback, not a recap.
@@ -181,8 +233,8 @@ One permanent narrator for every episode. See `make_voice.py`.
   no shadow copy, no second language line).
 - The composition itself draws **no captions and no lower-third dialogue**. Captions are burned once into the
   final mux with `scripts/captions.py` → ASS → ffmpeg `subtitles=`.
-- **The caption band is reserved.** `y≈1240–1400` belongs to burned captions only. Telemetry, blueprint
-  callouts, evidence chips and HUD labels must finish above `y=1240` or be omitted.
+- **The caption band is reserved.** `y≈1240–1400` belongs to burned captions only. No floating label,
+  telemetry, chip or other text may enter it.
 - Readable at 390 px wide; line never wider than 88% of the frame.
 
 ---
@@ -206,6 +258,9 @@ One permanent narrator for every episode. See `make_voice.py`.
   `sheet_qa.py` checks the tile count, brightness/contrast spread, colour drift and writes `out/sheet_qa.json`.
   A failing gate is a red render: fix the composition and rerun both checks. Do not add extra stills to
   “check” a tile.
+- **Overlay check (source inspection, not pixels):** no beat may render a pill badge, headline, subtitle, body
+  copy, telemetry bar, evidence chip, footer or source line. The only persistent text after the final mux is
+  the burned caption layer. Floating labels are capped at 1–2 per beat and must be brief.
 - A human may open `out/all_shots_sheet.jpg` locally; the cloud agent must not.
 - QA the captioned final (`final_captions.mp4`), not the cloud download and not stills:
   frame count, duration, resolution, audio stream, loudness/peak, caption sync, last-frame silence.
@@ -234,7 +289,8 @@ Never commit rendered MP4s, `out/`, `audio/*.wav` (except the 10 s reference), o
 - picks a fresh true US story with `opencode run` and the NVIDIA endpoint (`NVIDIA_API_KEY`),
 - uses **`nvidia/z-ai/glm-5.3-flash`** at `reasoningEffort: high`, 2 attempts, 120-minute attempt timeout,
 - generates `SCRIPT.md`, `audio/voice.wav`, `audio/words.json`, `audio/mix.wav` and a new composition with
-  bespoke story-specific scenes (never template imports or generic stand-ins),
+  bespoke story-specific scenes, a story atmosphere palette, procedural materials, soft shadows, ACES tone
+  mapping and no overlay chrome,
 - gates `out/all_shots_sheet.jpg` with `sheet_qa.py` + `tsc --noEmit`, commits and pushes,
 - renders through Coldframe (`--chunks 20`), muxes audio, burns captions,
 - publishes a GitHub Release and POSTs the JSON to `MAKE_WEBHOOK_URL`.
@@ -247,13 +303,15 @@ if QA fails. Manual test: **Actions → auto short → Run workflow**.
 
 ## Order of work
 
-1. Topic + facts + sources → `SCRIPT.md` (US units, fifth-grade English).
+1. Topic + facts + sources → `SCRIPT.md` (US units, fifth-grade English, mid-crisis first sentence).
 2. `python make_voice.py SCRIPT.md` → `audio/voice.wav` + `audio/words.json` (cloud clone or dynamic Kokoro).
-3. Create `src/videos/<name>/` from scratch: write the `BEATS` manifest, bespoke `scenes/` for this story, and a
-   `Story.tsx` that maps those scenes. Never copy the template folder or import its scenes. Register the
-   composition in `src/Root.tsx`.
-4. Build 8–12 bespoke live beats; every beat gets a dramatic camera move, rim lighting, particles and
-   continuous secondary motion. No generic stand-ins, no static shots.
+3. Create `src/videos/<name>/` from scratch: choose the story atmosphere palette, write the `BEATS` manifest,
+   build one continuous 3D world, and write bespoke `scenes/` for this story. Never copy the template folder
+   or import its scenes. Register the composition in `src/Root.tsx`.
+4. Build 8–12 bespoke live beats. Frame 0 is mid-crisis. Every beat gets a bold continuous camera move
+   (wide push-in or 90–150° sweep), procedural `CanvasTexture` materials, `castShadow`/`receiveShadow`, bright
+   hemisphere + key + rim lighting, `ACESFilmicToneMapping` at 1.15, particles and continuous secondary
+   motion. No headline, subtitle, telemetry, chips or footer; at most 1–2 brief floating labels.
 5. `python templates/audio/mix.py` → `audio/mix.wav` with the 0.5 s fade-out.
 6. Generate the sheet → run `sheet_qa.py` + `./node_modules/.bin/tsc --noEmit` → fix → commit/push →
    Coldframe 20 → mux → captions → QA.

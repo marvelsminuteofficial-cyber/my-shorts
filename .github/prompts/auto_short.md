@@ -6,7 +6,7 @@ complete, renderable episode, or stop and explain exactly what is broken.
 ## Read these first (mandatory)
 
 1. `AGENTS.md` — permanent rules. They win over every skill or habit.
-2. `DRYLY_TOLD_STYLE.md` — the Dark Studio Explainer visual bible.
+2. `DRYLY_TOLD_STYLE.md` — the Cinematic 3D Explainer visual bible.
 3. `src/videos/topics.json` and the folder names in `src/videos/` — the no-repeat list.
 4. `src/videos/dryly-template/` — reference only for the palette, font loading, the `BEATS` manifest shape and
    the QA plumbing. **You must not copy or import its scenes.** **Never call `Read` on `.jpg` or `.png` files**
@@ -22,8 +22,11 @@ complete, renderable episode, or stop and explain exactly what is broken.
   bizarre disasters, weird true mysteries, record attempts, animal escapes or infrastructure near-misses. If
   danger is the point, keep the harm non-fatal and show the mechanism and aftermath, never bodies or funerals.
 - Prefer a fact that is **visual**: geography, a structure, a cross-section, a route, a number that can be drawn.
-- **Hook first, resolution last.** Sentence 1 is a one-line tension/stakes hook — danger, absurdity, money,
-  humiliation, a deadline, or an impossible problem. Do **not** summarise the story or name the twist.
+- **Cold open in crisis.** Frame 0 (0.0 s) is already bright, moving and high-contrast: something is falling,
+  bursting, flooding, collapsing, racing or about to fail. No calm establishing shot, no fade-in from black,
+  no title card.
+- **Hook first, resolution last.** Sentence 1 lands immediately with extreme danger, absurdity or a high-stakes
+  mystery in plain fifth-grade English. Do **not** summarise the story or name the twist.
   Bad: “The 1904 Olympic marathon was won by a car.” Good: “In 1904, a marathoner staggered into the Olympic
   stadium with a police escort and a story nobody believed.”
 - Research with `WebSearch`; never guess a URL and hand it to `WebFetch`. For exact dates, numbers and names,
@@ -53,9 +56,9 @@ complete, renderable episode, or stop and explain exactly what is broken.
   follow the line, rewrite it.
 - **US units only**: miles, mph, feet/inches, °F, gallons, tons, dollars. A metric figure may appear once in
   parentheses. The narrator never says “kilometres”.
-- **Sentence 1 = tension/stakes hook, not a summary.** Open one question: danger, absurdity, a countdown, an
-  impossible measurement, or a decision that cannot end well. Never reveal the twist, the culprit, or the final
-  outcome in sentence 1.
+- **Sentence 1 = immediate tension/stakes hook, not a summary.** Open one question: danger, absurdity, a
+  countdown, an impossible measurement, or a decision that cannot end well. Never reveal the twist, the
+  culprit, or the final outcome in sentence 1. The first 1.5 s of picture must already show the crisis.
 - **Middle = mechanism.** The 8–12 beats explain how the twist works with visual evidence (the real mechanism,
   the route, the cross-section, the record). Each beat adds one new fact; no beat restates the hook.
 - **Last line = dry callback.** Return to the opening image or phrase with the new information, deadpan.
@@ -71,28 +74,71 @@ python make_voice.py SCRIPT.md
 
 Confirm `audio/voice.wav` and `audio/words.json` exist. Do not hand-edit either file.
 
-## 4. Build the composition — bespoke scenes only
+## 4. Build the composition — bespoke 3D cinema only
 
 Create `src/videos/<slug>/` yourself. **Do not** `cp -r src/videos/dryly-template`, **do not** import
 `../dryly-template/scenes/*`, and **do not** reuse generic gears, pistons, dollhouses, globes or drill rigs.
 The template is reference only for palette constants, font loading, the `BEATS` manifest shape and the QA
 plumbing.
 
+### 4.1 Story atmosphere, not one repeated sky
+
+- Choose a bright, vibrant atmosphere palette from the story (e.g. bright coastal daylight `#8ECAE6`,
+  golden-hour desert `#E9C46A`, stormy teal `#1D3557`, industrial slate `#2B2D42`, icy arctic `#CAF0F8`).
+- The same `#070B14` dark-navy sky in every video is **banned**. Use `#0B1220` only for shadows and outlines.
+- Build the sky, fog and ambient light around that atmosphere. Accents stay consistent: amber `#F59E0B` for
+  the hero, coral `#EF4444` for failure, cyan `#38BDF8` for data/water/edges.
+
+### 4.2 One continuous 3D world
+
+- Build the set once and move the camera through it. Adjacent beats are camera positions in the same world —
+  wide establishing shot → tight detail → wide aftermath — not a series of unrelated sets.
+- Write every scene component from scratch in `src/videos/<slug>/scenes/`, modelling the story's actual
+  subject: the real pipes, valves, crawlspaces, switches, roofs, vehicles, terrain, rooms or instruments.
+  Build the mechanism that failed, the space it failed in, and the consequence.
+- **Zero static text or number cards.** No headline, subtitle, body copy, telemetry bars, chips or footer.
+
+### 4.3 Camera — never still, never parked
+
+- Every beat is one bold continuous move with cubic or exponential easing: start wide and push aggressively
+  into the hero detail over 8–20 frames, or sweep/orbit **90–150°** from one focal point directly to the next.
+- No gentle pans, no static angles, no locked-off plates. If translation and rotation are both constant for
+  more than 8 frames, the beat is broken.
+- Add decaying camera shake on every impact: `shakeX = sin(t*90) * amp`, `shakeY = cos(t*77) * amp`, with the
+  amplitude falling to zero over 10–16 frames, plus a 2–4 frame exposure flash.
+- Every beat needs continuous secondary animation: the mechanism, particles, debris, water, smoke or crowd.
+
+### 4.4 Bright materials, soft shadows, procedural textures
+
+- Renderer: `ACESFilmicToneMapping` with `toneMappingExposure: 1.15`.
+- Enable `shadows` on the Canvas; `castShadow` on every hero mesh, `receiveShadow` on the ground/floor/walls.
+  Use soft PCF shadows, one shadow-casting key light, shadow map ≤ 2048.
+- **Never flat single-colour boxes.** Generate lightweight procedural `CanvasTexture` maps at runtime:
+  concrete, brushed steel, wood grain, hazard stripes, water ripples, terrain contours, rust, fabric. Use them
+  as `map`, `roughnessMap`, `bumpMap` or `emissiveMap`; cache and reuse them.
+- Use `ExtrudeGeometry`, `LatheGeometry`, `TubeGeometry`, bevelled boxes / `RoundedBox`, and custom
+  `BufferGeometry`. No untextured cube as a hero object.
+- Lighting: hemisphere light **≥ 1.2**, strong key `DirectionalLight` **≥ 2.5**, a coloured rim/back light,
+  and a soft fill. Bright, readable, high contrast — a Blender product render, not a dark silhouette.
+- `THREE.Fog` matched to the atmosphere. Keep `multisampling={2}`; **no heavy `lensblur`**, no bloom pass.
+
+### 4.5 Text — pure 3D cinema
+
+- **Banned on every beat:** top pill badge, kicker, 2-line headline, 1-line subtitle, body copy, telemetry
+  chip bars, evidence chips, corner labels, footer, source line and scene id. No persistent overlay.
+- **The only persistent text is the burned lower-third caption** at `y≈1240–1400`. The composition draws no
+  captions; they are burned later.
+- **At most 1–2 ultra-brief floating labels per beat** (e.g. `1,300 FT`, `BOLTED JOINT`) when a number truly
+  matters. ≤ 3 words, 18–24 px equivalent, 0.8–1.5 s on screen, anchored to the actual 3D object, never a bar,
+  never a headline, never more than two at once, never in the caption band.
+- **85% or more of the frame is pure 3D.** If a beat needs a headline to make sense, rebuild the shot.
+
+### 4.6 Manifest, metadata and soundtrack
+
 - Write a `beats.ts` manifest: 8–12 beats, `from`/`to` in frames at 30 fps, total 1500–1740 frames (50–58 s).
-  `scene` is a bespoke scene id you define (e.g. `"pipe-run"`, `"crawlspace"`, `"switch-panel"`, `"roof-blast"`),
-  not one of the template's prebuilt four. `contact_sheet.mjs` only reads `id`, `from`, `to`.
-- Write every scene component from scratch in `src/videos/<slug>/scenes/`, modelling the story's actual subject:
-  the real pipes, valves, crawlspaces, switches, roofs, vehicles, terrain, rooms or instruments. Build the
-  mechanism that failed, the space it failed in, and the consequence. **Zero static text or number cards.**
-- Every beat needs a dramatic camera move (snap push-in, 90–180° orbital arc, low-angle hero tilt, pull-back
-  reveal or crash zoom) plus camera-shake (`shakeX`/`shakeY`) on impacts. No gentle pans, no static angles.
-- Every beat needs rim lighting, `THREE.Fog`, at least one dynamic particle system (sparks, dust, water, smoke,
-  debris) and continuous secondary animation. Keep `multisampling={2}`; no heavy `lensblur`.
-- All Blueprint/telemetry/HUD callouts and chips must finish above `y=1240` or be omitted. The band
-  `y≈1240–1400` is reserved for burned captions.
-- Fill `headline`, `body`, `labels`, `accent` for every beat. `body` must add a new fact, never repeat the
-  headline.
-- No captions, no lower-third text and no audio inside the composition. Captions are burned later.
+  Each entry needs only `id`, `from`, `to`, `scene` and `camera`. `scene` is a bespoke scene id you define
+  (e.g. `"pipe-run"`, `"crawlspace"`, `"switch-panel"`, `"roof-blast"`), not one of the template's prebuilt
+  four. `contact_sheet.mjs` only reads `id`, `from`, `to`. Do not add on-screen headline/body/label fields.
 - Update `src/videos/<slug>/meta.json`: `slug`, `composition` (unique PascalCase id), `title`, `description`,
   `topic`, `created` (today), `beats`.
 - Register the composition in `src/Root.tsx` (import + `<Composition>`), and add the topic to
@@ -128,6 +174,9 @@ python scripts/sheet_qa.py out/all_shots_sheet.jpg --beats <n>
   rejects image inputs; one image read crashes the run. Do not generate `diagnostic_*.jpg` stills either.
 - `sheet_qa.py` must print `PASS` and write `out/sheet_qa.json`. If it fails, fix the composition and rerun.
 - `./node_modules/.bin/tsc --noEmit` must be clean.
+- **Overlay check (source inspection):** confirm no beat renders a pill badge, headline, subtitle, body copy,
+  telemetry bar, chip, footer or source line. Only captions after the final mux; at most 1–2 brief floating
+  labels per beat.
 - Do not continue with a failing gate. The workflow re-runs both checks; a red gate stops the publish.
 
 ## 6. Verify, then stop
@@ -142,6 +191,8 @@ test -f out/all_shots_sheet.jpg
   a release. The workflow does all of that after your work is verified.
 - Do not import or copy `src/videos/dryly-template/` scenes, generic gears or dollhouses. Every scene must be
   bespoke to this story.
+- Every episode must use a story atmosphere palette, procedural materials, soft shadows, ACES tone mapping and
+  no persistent overlay text.
 - Do not add npm or pip dependencies.
 - Do not modify or delete `src/videos/short1/`, `scripts/finish_short1.ps1` or `scripts/add_captions.py`.
 
