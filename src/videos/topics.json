@@ -43,6 +43,13 @@
       "composition": "ExplodingWhale",
       "title": "The State That Blew Up a Whale With Half a Ton of Dynamite",
       "date": "2026-12-05"
+    },
+    {
+      "slug": "citicorp",
+      "folder": "src/videos/citicorp",
+      "composition": "Citicorp",
+      "title": "The Skyscraper That Was Secretly Fixed at Night",
+      "date": "2026-12-06"
     }
   ]
 }

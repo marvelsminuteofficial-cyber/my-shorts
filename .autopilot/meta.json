@@ -1,8 +1,8 @@
 {
-  "slug": "exploding-whale",
-  "composition": "ExplodingWhale",
-  "title": "The State That Blew Up a Whale With Half a Ton of Dynamite",
-  "description": "In November 1970, a rotting 45-foot sperm whale washed ashore at Florence, Oregon, and the state Highway Division decided the fix was half a ton of dynamite. The blast threw blubber up to 800 feet, crushed the roof of a brand-new car, scared off every seagull assigned to eat the leftovers, and left most of the whale still on the beach. Today Oregon buries whales where they land.",
-  "beats": 11,
-  "durationSeconds": 51.0
+  "slug": "citicorp",
+  "composition": "Citicorp",
+  "title": "The Skyscraper That Was Secretly Fixed at Night",
+  "description": "New York's Citicorp Center stood on four mid-side stilts because a church owned the corner, and its wind braces went up with bolted joints instead of welded ones. In 1978 a student's question about corner winds exposed joints loaded to 160 percent of their capacity, so welders quietly plated the tower at night while Hurricane Ella headed for Manhattan. The city never heard a word until 1995.",
+  "beats": 10,
+  "durationSeconds": 53.3
 }

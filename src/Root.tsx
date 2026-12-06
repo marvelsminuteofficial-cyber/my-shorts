@@ -7,6 +7,7 @@ import { DrylyStory as PeigneurStory, DRYLY_VIDEO as PEIGNEUR_VIDEO } from "./vi
 import { DrylyStory as CentraliaStory, DRYLY_VIDEO as CENTRALIA_VIDEO } from "./videos/centralia/Story";
 import { DrylyStory as NewLondonStory, DRYLY_VIDEO as NEWLONDON_VIDEO } from "./videos/newlondon/Story";
 import { ExplodingWhaleStory, EXPLODING_WHALE_VIDEO } from "./videos/exploding-whale/Story";
+import { CiticorpStory, CITICORP_VIDEO } from "./videos/citicorp/Story";
 
 export const RemotionRoot: React.FC = () => {
   return (
@@ -76,6 +77,15 @@ export const RemotionRoot: React.FC = () => {
         fps={EXPLODING_WHALE_VIDEO.fps}
         width={EXPLODING_WHALE_VIDEO.width}
         height={EXPLODING_WHALE_VIDEO.height}
+      />
+      {/* New York, 1978: the student question that forced a secret night repair on a skyscraper. */}
+      <Composition
+        id="Citicorp"
+        component={CiticorpStory}
+        durationInFrames={CITICORP_VIDEO.durationInFrames}
+        fps={CITICORP_VIDEO.fps}
+        width={CITICORP_VIDEO.width}
+        height={CITICORP_VIDEO.height}
       />
     </>
   );
