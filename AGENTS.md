@@ -10,9 +10,11 @@ another skill, this file wins.
 
 > **Cloud-agent hard rule (NVIDIA endpoint):** never call `Read` on a `.jpg` or `.png`. The provider's
 > content-safety screening rejects image inputs and the autopilot run dies. Treat every image path
-> (`assets/*.jpg`, `out/all_shots_sheet.jpg`, stills) as a filename only. Verify visuals with
-> `python scripts/sheet_qa.py out/all_shots_sheet.jpg --beats <N>` and `./node_modules/.bin/tsc --noEmit`.
-> Never generate `diagnostic_*.jpg` frames.
+> (`assets/*.jpg`, `out/frame0.jpg`, `out/all_shots_sheet.jpg`, stills) as a filename only. Verify visuals with
+> `python scripts/sheet_qa.py out/all_shots_sheet.jpg --beats <N>`, then
+> `python scripts/vision_qa.py out/frame0.jpg out/all_shots_sheet.jpg`, then
+> `./node_modules/.bin/tsc --noEmit`. Vision QA calls the Gemini REST API with `GEMINI_API_KEY`; it is the only
+> permitted way to inspect pixels. Never generate `diagnostic_*.jpg` frames.
 
 ---
 
@@ -20,11 +22,13 @@ another skill, this file wins.
 
 **Bright cinematic 3D, no overlay clutter.** Every episode is a **bespoke miniature of its own subject**: the
 actual pipes, crawlspaces, switch panels, roofs, vehicles, terrain or rooms, built from scratch in Three.js with
-procedural materials, soft shadows and bright three-point lighting. The camera never parks: it starts wide, then
-pushes or sweeps 90–150° into the hero detail, carrying the story through one continuous 3D world. The only
-persistent text is the burned lower-third caption. No pill badge, no headline stack, no subtitle, no telemetry
-bars, no footer. The narration is dry, specific and unhurried; sentence one lands mid-crisis. A short is
-**50–58 seconds**, vertical 1080×1920 at 30 fps, US units, one narrator, one caption layer.
+real CC0 GLB models where a vehicle, building, person, tree, rock or prop is on screen, procedural materials,
+soft shadows and bright three-point lighting. The camera never parks: it starts wide, then pushes or sweeps
+90–150° into the hero detail, carrying the story through one continuous 3D world. The only persistent text is the
+burned lower-third caption. No pill badge, no headline stack, no subtitle, no telemetry bars, no footer. The
+narration is dry, specific and unhurried; sentence one lands mid-crisis. A short is **50–58 seconds**, vertical
+1080×1920 at 30 fps, US units, one narrator, one caption layer. Stories may come from anywhere in the world, but
+they are written for a US audience.
 
 ---
 
@@ -83,6 +87,25 @@ story's actual subject. The scene vocabulary comes from the facts:
 If a beat cannot show the real mechanism, build the closest physical model of it. A generic blueprint or
 dollhouse is a failed beat.
 
+### 1.2.1 Catalog GLBs — real assets, never Lego-box stand-ins
+
+`public/models/` holds 20–35 lightweight CC0 models (Kenney / Quaternius / Poly Haven, total ≤ 25 MB) with an
+exact `public/models/catalog.json`. Whenever the story puts a sedan, truck, airplane, ship/boat, house,
+skyscraper, tree, worker/person, rock, barrel or crate on screen, load the catalog GLB through
+`src/components/ModelAsset.tsx`; do not fake it with a stack of untextured boxes.
+
+- **Loader:** `ModelAsset` uses `useGLTF(staticFile("/models/<file>.glb"))`, clones the scene, enables
+  `castShadow` / `receiveShadow`, and exposes `width,height,depth,centerOffset` from the catalog.
+- **Placement:** `ModelAsset` anchors the model's bottom-centre at `position` using `min.y` for the ground and
+  `centerOffset` for x/z centring. Scale it to the story's real size and keep its footprint inside the set. A
+  floating building is a failed beat.
+- **Bespoke scenes still win.** The GLB is the correct physical object, not the whole shot. Build the story's
+  actual mechanism, terrain, damage and consequences around it. Never dump a model at the origin and call it a
+  scene.
+- **Materials:** recolour or add a procedural `CanvasTexture` when the story needs a specific livery, rust,
+  snow or damage. No glossy PBR, no environment maps.
+- **Budget:** every added model must be low-poly and small. Never exceed 25 MB total in `public/models/`.
+
 **One continuous world per episode.** Build the set once and move the camera through it. Adjacent beats are
 camera positions inside the same 3D world — wide establishing shot → tight detail → wide aftermath — not a
 series of unrelated sets. Cut to a new world only when the story changes location.
@@ -103,6 +126,16 @@ angles, no locked-off plates.
   moving between beats inside that world; do not cut to a new generic set unless the location changes.
 - **No parked camera:** if translation and rotation are both constant for more than 8 frames, the beat is
   broken.
+- **Camera clearance is law.** Compute the hero model's bounding box (or the set's) and keep the camera at
+  least 8% of the subject's largest dimension outside it. Never put the camera inside a mesh, behind a wall,
+  under a roof, inside a vehicle body or inside a particle cloud. A blocked frame is a failed beat even if the
+  camera is moving.
+- **Never fly below `y=0` under a floating building.** Ground-level and low-angle shots stay above the ground
+  plane. If the camera must go under a structure, the structure must have a real foundation, visible supports
+  and a side-on approach, not a camera clipping through the floor.
+- **Underground shots use a side cross-section.** For a mine, tunnel, basement or buried pipe, cut the world
+  open with a clean vertical section: a visible cut wall, a readable room, and a camera outside the cut plane.
+  Never dive the camera through the terrain or look at the underside of the ground.
 
 **Impact choreography:** every explosion, collision, burst or collapse gets a decaying camera shake:
 `shakeX = sin(t * 90) * amp`, `shakeY = cos(t * 77) * amp`, with `amp` falling to zero over 10–16 frames,
@@ -151,8 +184,10 @@ prefer a camera-driven match cut. The skewed accent wipe is optional, never a cr
 
 ## 2. Story rules
 
-- **True, checkable, US-interesting.** One surprising event, decision, engineering failure, law, heist,
-  weather event, or everyday object with a strange history. The fact must be visual.
+- **True, checkable, worldwide, US-written.** One surprising event, decision, engineering failure, law, heist,
+  weather event, or everyday object with a strange history. The story may come from any country; it must be
+  wild enough to hold a US audience and written in US units and plain fifth-grade English. The fact must be
+  visual.
 - **Never repeat a topic.** Check `src/videos/topics.json` and every `src/videos/*` folder before choosing.
   Add the new topic to `topics.json` in the same commit.
 - **Ad-safe topics only.** Never pick a mass-casualty school tragedy, a shooting, a terrorist attack, or a story
@@ -162,11 +197,13 @@ prefer a camera-driven match cut. The skewed accent wipe is optional, never a cr
   aftermath, never bodies, funerals or grieving families.
 - **Facts first.** `SCRIPT.md` opens with a facts table and at least one reliable source URL per key claim.
   If a number cannot be sourced, cut it.
-- **Frame 0 is mid-crisis.** The first rendered frame (0.0 s) is already bright, moving and high-contrast:
-  something is falling, bursting, flooding, collapsing, racing or about to fail. No calm establishing shot, no
-  fade-in from black, no title card, no academic wide. The first spoken sentence lands at once with extreme
-  danger, absurdity or a high-stakes mystery in plain fifth-grade English; it opens a question and never
-  reveals the outcome.
+- **Frame 0 is a wide, clear, mid-crisis shot.** The first rendered frame (0.0 s) is already bright, moving and
+  high-contrast: something is falling, bursting, flooding, collapsing, racing or about to fail, and the hero
+  object plus the stakes are readable at a glance. It must be **wide or medium-wide, never a blocked close-up,
+  never a texture filling the frame, never a camera inside geometry**. No calm establishing shot, no fade-in
+  from black, no title card, no academic wide. The first spoken sentence lands at once with extreme danger,
+  absurdity or a high-stakes mystery in plain fifth-grade English; it opens a question and never reveals the
+  outcome. Never open with a calm summary or an academic “In 1904, engineers…” line.
 - **First 1.5 s:** one clear hero object, one bold camera move already in progress, one visible stakes cue.
 - **Shape (beats):** cold open in crisis → place/time/scale → three escalating specifics → the turn or failure
   → the receipt (who documented it) → one dry callback. 8–12 beats.
@@ -194,7 +231,10 @@ One permanent narrator for every episode. See `make_voice.py`.
   Regenerate only with `python scripts/make_kokoro_ref.py`.
 - **Cloud (preferred):** when `chatterbox-tts` is installed, clone `assets/kokoro_ref.wav` with
   `exaggeration=0.55, cfg_weight=0.45`. This is what gives the read emotion without turning it into a
-  cartoon announcer.
+  cartoon announcer. Synthesise **5–6 sentences per Chatterbox call** (`CHATTERBOX_CHUNK_SENTENCES`) — roughly
+  4× faster on CPU. Every chunk has a watchdog (`CHATTERBOX_CHUNK_TIMEOUT`, default 240 s); if one stalls,
+  discard the partial take and re-render the whole script with dynamic Kokoro. Never mix the two engines in
+  one episode.
 - **Local fallback:** the same Kokoro blend with **dynamic per-sentence speed** (0.92 for punchlines/beats,
   0.94 for short lines, 0.99 for long explanations, 0.96 default). Never one flat tempo.
 - **Pauses:** 0.15 s lead-in, 0.22 s between normal sentences, 0.35 s before a twist/punchline/callback.
@@ -246,18 +286,21 @@ One permanent narrator for every episode. See `make_voice.py`.
   run crashes. Do not generate `diagnostic_*.jpg` frames.
 - Keep TEMP/TMP on `E:` so Remotion bundles never fill `C:`:
   `$env:TEMP='E:\shorts-studio\tmp\remotion-tmp'; $env:TMP=$env:TEMP`.
-- Before any cloud render, produce `out/all_shots_sheet.jpg` (one middle frame per beat, labelled with beat id
-  and frame range) and verify it programmatically:
+- Before any cloud render, produce `out/frame0.jpg` and `out/all_shots_sheet.jpg` (one middle frame per beat,
+  labelled with beat id and frame range) and verify them programmatically:
 
   ```bash
   node scripts/contact_sheet.mjs <CompositionId> src/videos/<slug>/beats.ts 0.5
   python scripts/sheet_qa.py out/all_shots_sheet.jpg --beats <N>
+  python scripts/vision_qa.py out/frame0.jpg out/all_shots_sheet.jpg
   ./node_modules/.bin/tsc --noEmit
   ```
 
-  `sheet_qa.py` checks the tile count, brightness/contrast spread, colour drift and writes `out/sheet_qa.json`.
-  A failing gate is a red render: fix the composition and rerun both checks. Do not add extra stills to
-  “check” a tile.
+  `contact_sheet.mjs` writes both files in one bundle pass. `sheet_qa.py` checks the tile count,
+  brightness/contrast spread, colour drift and writes `out/sheet_qa.json`. `vision_qa.py` sends the two
+  stills to Gemini (`GEMINI_API_KEY`) and fails with an exact per-shot fix for a blocked Frame 0, a buried or
+  underground camera, a floating building, a dead tile, an overlay violation or a story mismatch. A failing
+  gate is a red render: fix the composition and rerun all checks. Do not add extra stills to “check” a tile.
 - **Overlay check (source inspection, not pixels):** no beat may render a pill badge, headline, subtitle, body
   copy, telemetry bar, evidence chip, footer or source line. The only persistent text after the final mux is
   the burned caption layer. Floating labels are capped at 1–2 per beat and must be brief.
@@ -284,16 +327,18 @@ Never commit rendered MP4s, `out/`, `audio/*.wav` (except the 10 s reference), o
 
 ## 8. Daily autopilot
 
-`.github/workflows/auto_short.yml` runs at **09:00 IST** (`30 3 * * *`) and on demand:
+`.github/workflows/auto_short.yml` runs at **21:17 UTC** (`17 21 * * *`) and on demand:
 
-- picks a fresh true US story with `opencode run` and the NVIDIA endpoint (`NVIDIA_API_KEY`),
+- picks a fresh true story from anywhere in the world with `opencode run` and the NVIDIA endpoint
+  (`NVIDIA_API_KEY`), written for a US audience in fifth-grade English with US units,
 - uses **`nvidia/stepfun-ai/step-5-preview`** at `reasoningEffort: high` for one 180-minute attempt, then
   **`nvidia/z-ai/glm-5.3-flash`** at `reasoningEffort: high` for two 70-minute attempts, with a 45-second
   sleep and a clean checkout between failed attempts,
 - generates `SCRIPT.md`, `audio/voice.wav`, `audio/words.json`, `audio/mix.wav` and a new composition with
-  bespoke story-specific scenes, a story atmosphere palette, procedural materials, soft shadows, ACES tone
-  mapping and no overlay chrome,
-- gates `out/all_shots_sheet.jpg` with `sheet_qa.py` + `tsc --noEmit`, commits and pushes,
+  bespoke story-specific scenes, catalog GLBs, a story atmosphere palette, procedural materials, soft
+  shadows, ACES tone mapping and no overlay chrome,
+- gates `out/frame0.jpg` + `out/all_shots_sheet.jpg` with `sheet_qa.py`, `vision_qa.py` (Gemini,
+  `GEMINI_API_KEY`) and `tsc --noEmit`, commits and pushes,
 - renders through Coldframe (`--chunks 20`), muxes audio, burns captions,
 - publishes a GitHub Release and POSTs the JSON to `MAKE_WEBHOOK_URL`.
 
@@ -309,12 +354,15 @@ if QA fails. Manual test: **Actions → auto short → Run workflow**.
 2. `python make_voice.py SCRIPT.md` → `audio/voice.wav` + `audio/words.json` (cloud clone or dynamic Kokoro).
 3. Create `src/videos/<name>/` from scratch: choose the story atmosphere palette, write the `BEATS` manifest,
    build one continuous 3D world, and write bespoke `scenes/` for this story. Never copy the template folder
-   or import its scenes. Register the composition in `src/Root.tsx`.
-4. Build 8–12 bespoke live beats. Frame 0 is mid-crisis. Every beat gets a bold continuous camera move
-   (wide push-in or 90–150° sweep), procedural `CanvasTexture` materials, `castShadow`/`receiveShadow`, bright
-   hemisphere + key + rim lighting, `ACESFilmicToneMapping` at 1.15, particles and continuous secondary
-   motion. No headline, subtitle, telemetry, chips or footer; at most 1–2 brief floating labels.
+   or import its scenes. Load every vehicle, building, person, tree, rock and prop from
+   `public/models/catalog.json` through `ModelAsset`. Register the composition in `src/Root.tsx`.
+4. Build 8–12 bespoke live beats. Frame 0 is a wide, clear, mid-crisis shot. Every beat gets a bold continuous
+   camera move (wide push-in or 90–150° sweep), procedural `CanvasTexture` materials,
+   `castShadow`/`receiveShadow`, bright hemisphere + key + rim lighting, `ACESFilmicToneMapping` at 1.15,
+   particles and continuous secondary motion. Keep the camera outside every bounding box, never below `y=0`
+   under a floating building, and use a side cross-section for underground shots. No headline, subtitle,
+   telemetry, chips or footer; at most 1–2 brief floating labels.
 5. `python templates/audio/mix.py` → `audio/mix.wav` with the 0.5 s fade-out.
-6. Generate the sheet → run `sheet_qa.py` + `./node_modules/.bin/tsc --noEmit` → fix → commit/push →
-   Coldframe 20 → mux → captions → QA.
+6. Generate `out/frame0.jpg` + `out/all_shots_sheet.jpg` → run `sheet_qa.py` + `vision_qa.py` +
+   `./node_modules/.bin/tsc --noEmit` → fix every flag → commit/push → Coldframe 20 → mux → captions → QA.
 7. Release + webhook.

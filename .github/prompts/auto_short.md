@@ -8,25 +8,31 @@ complete, renderable episode, or stop and explain exactly what is broken.
 1. `AGENTS.md` — permanent rules. They win over every skill or habit.
 2. `DRYLY_TOLD_STYLE.md` — the Cinematic 3D Explainer visual bible.
 3. `src/videos/topics.json` and the folder names in `src/videos/` — the no-repeat list.
-4. `src/videos/dryly-template/` — reference only for the palette, font loading, the `BEATS` manifest shape and
+4. `public/models/catalog.json` — the exact bounds of every approved CC0 GLB.
+5. `src/videos/dryly-template/` — reference only for the palette, font loading, the `BEATS` manifest shape and
    the QA plumbing. **You must not copy or import its scenes.** **Never call `Read` on `.jpg` or `.png` files**
-   (NVIDIA rejects image inputs); the sheet is verified by script in §5.
+   (NVIDIA rejects image inputs); the stills are verified by script in §5.
 
 ## 1. Pick the story
 
-- One **true, checkable, US-interesting** event, decision, engineering failure, law, heist, weather event or
-  everyday object with a strange history.
+- One **true, checkable, worldwide** event, decision, engineering failure, law, heist, weather event or
+  everyday object with a strange history. The story may come from any country; it must be wild enough to hold
+  a US audience and written for that audience in US units and plain fifth-grade English.
 - **Never repeat** a topic in `topics.json` or any `src/videos/*` folder. If `AUTOPILOT_TOPIC` is set, use it.
 - **Ad-safe topics only.** No mass-casualty school tragedies, shootings, terrorist attacks or stories built on
   dead children — they trigger YouTube Limited Ads. Pick wild non-fatal engineering fails, daring heists,
   bizarre disasters, weird true mysteries, record attempts, animal escapes or infrastructure near-misses. If
   danger is the point, keep the harm non-fatal and show the mechanism and aftermath, never bodies or funerals.
 - Prefer a fact that is **visual**: geography, a structure, a cross-section, a route, a number that can be drawn.
-- **Cold open in crisis.** Frame 0 (0.0 s) is already bright, moving and high-contrast: something is falling,
-  bursting, flooding, collapsing, racing or about to fail. No calm establishing shot, no fade-in from black,
-  no title card.
-- **Hook first, resolution last.** Sentence 1 lands immediately with extreme danger, absurdity or a high-stakes
-  mystery in plain fifth-grade English. Do **not** summarise the story or name the twist.
+- **Cold open in crisis, wide and clear.** Frame 0 (0.0 s) is already bright, moving and high-contrast:
+  something is falling, bursting, flooding, collapsing, racing or about to fail, and the hero object plus the
+  stakes are readable at a glance. It must be wide or medium-wide — never a blocked close-up, never a texture
+  filling the frame, never a camera inside geometry. No calm establishing shot, no fade-in from black, no title
+  card.
+- **Hook first, resolution last.** Sentence 1 lands immediately with extreme danger, shock, absurdity or a
+  high-stakes mystery in plain fifth-grade English. **Ban every calm or academic opening** (“In 1904,
+  engineers…”, “Long before…”, “Most people don't know…”). Start inside the event. Do **not** summarise the
+  story or name the twist.
   Bad: “The 1904 Olympic marathon was won by a car.” Good: “In 1904, a marathoner staggered into the Olympic
   stadium with a police escort and a story nobody believed.”
 - Research with `WebSearch`; never guess a URL and hand it to `WebFetch`. For exact dates, numbers and names,
@@ -56,9 +62,10 @@ complete, renderable episode, or stop and explain exactly what is broken.
   follow the line, rewrite it.
 - **US units only**: miles, mph, feet/inches, °F, gallons, tons, dollars. A metric figure may appear once in
   parentheses. The narrator never says “kilometres”.
-- **Sentence 1 = immediate tension/stakes hook, not a summary.** Open one question: danger, absurdity, a
-  countdown, an impossible measurement, or a decision that cannot end well. Never reveal the twist, the
-  culprit, or the final outcome in sentence 1. The first 1.5 s of picture must already show the crisis.
+- **Sentence 1 = immediate danger, shock or curiosity, not a summary.** Open one question: danger, absurdity,
+  a countdown, an impossible measurement, or a decision that cannot end well. Ban calm/academic openers
+  (“In 1904, engineers…”, “Long before…”, “Most people don't know…”). Never reveal the twist, the culprit, or
+  the final outcome in sentence 1. The first 1.5 s of picture must already show the crisis.
 - **Middle = mechanism.** The 8–12 beats explain how the twist works with visual evidence (the real mechanism,
   the route, the cross-section, the record). Each beat adds one new fact; no beat restates the hook.
 - **Last line = dry callback.** Return to the opening image or phrase with the new information, deadpan.
@@ -107,6 +114,13 @@ plumbing.
 - Add decaying camera shake on every impact: `shakeX = sin(t*90) * amp`, `shakeY = cos(t*77) * amp`, with the
   amplitude falling to zero over 10–16 frames, plus a 2–4 frame exposure flash.
 - Every beat needs continuous secondary animation: the mechanism, particles, debris, water, smoke or crowd.
+- **Camera clearance:** keep the camera at least 8% of the hero's largest dimension outside its bounding box.
+  Never clip into a mesh, wall, roof, vehicle body or particle cloud. A blocked frame is a failed beat.
+- **Never fly below `y=0` under a floating building.** Ground-level and low-angle shots stay above the ground
+  plane. Any structure the camera passes under needs a real foundation and visible supports.
+- **Underground = side cross-section.** For mines, tunnels, basements and buried pipes, cut the world open with
+  a clean vertical section: visible cut wall, readable room, camera outside the cut plane. Never dive through
+  terrain or look at the underside of the ground.
 
 ### 4.4 Bright materials, soft shadows, procedural textures
 
@@ -162,38 +176,65 @@ python templates/audio/mix.py
 }
 ```
 
-## 5. Gate the sheet (mandatory, script-only)
+### 4.7 Real catalog models, planted on the ground
+
+`public/models/catalog.json` lists 32 approved CC0 GLBs (Kenney / Quaternius, 7 MB total) with exact
+`width,height,depth,centerOffset`. Load them through `src/components/ModelAsset.tsx`:
+
+```tsx
+import { ModelAsset } from "../../components/ModelAsset";
+
+<ModelAsset name="sedan" position={[2.4, 0, -1.2]} rotation={[0, Math.PI / 2, 0]} height={1.5} />
+```
+
+- Use the real model for every sedan, truck, airplane, ship/boat, house, skyscraper, tree, worker/person,
+  rock, barrel or crate. **Never fake one with a Lego stack of untextured boxes.**
+- `position` is the ground anchor: the model's bottom-centre lands there. `height` scales uniformly to the
+  story's real size; omit it to use catalog units. `tint` and `opacity` recolour a cloned material.
+- Wrap scene subtrees in `<Suspense fallback={null}>`; call `preloadModel("sedan")` at module scope when a beat
+  needs the GLB immediately.
+- Keep every model's footprint inside the set. A building that hovers above the ground is a failed beat.
+- Build the bespoke mechanism, terrain, damage and camera around the model. The GLB is the object, not the
+  shot.
+
+## 5. Gate the stills (mandatory, script-only)
 
 ```bash
 node scripts/contact_sheet.mjs <CompositionId> src/videos/<slug>/beats.ts 0.5
 python scripts/sheet_qa.py out/all_shots_sheet.jpg --beats <n>
+python scripts/vision_qa.py out/frame0.jpg out/all_shots_sheet.jpg
 ./node_modules/.bin/tsc --noEmit
 ```
 
-- **Never call `Read` on `out/all_shots_sheet.jpg` or any `.jpg`/`.png`.** NVIDIA's content-safety screening
-  rejects image inputs; one image read crashes the run. Do not generate `diagnostic_*.jpg` stills either.
-- `sheet_qa.py` must print `PASS` and write `out/sheet_qa.json`. If it fails, fix the composition and rerun.
+- `contact_sheet.mjs` writes `out/frame0.jpg` and `out/all_shots_sheet.jpg` in one bundle pass.
+- **Never call `Read` on `out/frame0.jpg`, `out/all_shots_sheet.jpg` or any `.jpg`/`.png`.** NVIDIA's
+  content-safety screening rejects image inputs; one image read crashes the run. Do not generate
+  `diagnostic_*.jpg` stills either.
+- `sheet_qa.py` must print `PASS` and write `out/sheet_qa.json`.
+- `vision_qa.py` calls Gemini with `GEMINI_API_KEY` and must print `PASS`. It fails with an exact per-shot fix
+  for a blocked Frame 0, a buried/underground camera, a floating building, a dead tile, an overlay violation
+  or a story mismatch. Fix every flagged shot and rerun both gates.
 - `./node_modules/.bin/tsc --noEmit` must be clean.
 - **Overlay check (source inspection):** confirm no beat renders a pill badge, headline, subtitle, body copy,
   telemetry bar, chip, footer or source line. Only captions after the final mux; at most 1–2 brief floating
   labels per beat.
-- Do not continue with a failing gate. The workflow re-runs both checks; a red gate stops the publish.
+- Do not continue with a failing gate. The workflow re-runs all checks; a red gate stops the publish.
 
 ## 6. Verify, then stop
 
 ```bash
 ./node_modules/.bin/tsc --noEmit
 test -f audio/voice.wav && test -f audio/words.json && test -f audio/mix.wav
-test -f out/all_shots_sheet.jpg
+test -f out/frame0.jpg && test -f out/all_shots_sheet.jpg
 ```
 
 - Do **not** run a video render, do **not** run `git add`, `git commit` or `git push`, and do **not** create
   a release. The workflow does all of that after your work is verified.
 - Do not import or copy `src/videos/dryly-template/` scenes, generic gears or dollhouses. Every scene must be
   bespoke to this story.
-- Every episode must use a story atmosphere palette, procedural materials, soft shadows, ACES tone mapping and
-  no persistent overlay text.
-- Do not add npm or pip dependencies.
+- Every episode must use a story atmosphere palette, catalog GLBs for real objects, procedural materials, soft
+  shadows, ACES tone mapping and no persistent overlay text.
+- Do not add npm or pip dependencies; `@react-three/drei` is already installed for `ModelAsset`.
 - Do not modify or delete `src/videos/short1/`, `scripts/finish_short1.ps1` or `scripts/add_captions.py`.
 
 When finished, print a short summary: slug, composition id, title, beat count, spoken word count, duration.

@@ -41,11 +41,13 @@ from __future__ import annotations
 import argparse
 import importlib.util
 import json
+import os
 import re
 import shutil
 import subprocess
 import sys
 import tempfile
+import threading
 import time
 from pathlib import Path
 
@@ -67,6 +69,11 @@ DEFAULT_SPEED = 0.96
 CHATTERBOX_REF = Path(__file__).resolve().parent / "assets" / "kokoro_ref.wav"
 CHATTERBOX_EXAGGERATION = 0.55
 CHATTERBOX_CFG_WEIGHT = 0.45
+# Chatterbox on CPU spends most of its time on per-call overhead. Synthesising 5 sentences in one call is
+# roughly 4x faster than 5 calls, while still keeping the text short enough to stay stable. If a chunk
+# stalls past the timeout, the whole take is re-rendered with Kokoro so the narrator identity never mixes.
+CHATTERBOX_CHUNK_SENTENCES = max(1, int(os.environ.get("CHATTERBOX_CHUNK_SENTENCES", "5")))
+CHATTERBOX_CHUNK_TIMEOUT = max(30.0, float(os.environ.get("CHATTERBOX_CHUNK_TIMEOUT", "240")))
 
 # Dynamic local Kokoro speed: never one flat tempo. Beat lines lean back, long explanations move.
 SPEED_BEAT = 0.92
@@ -297,12 +304,51 @@ def chatterbox_available() -> bool:
     return importlib.util.find_spec("chatterbox") is not None and CHATTERBOX_REF.exists()
 
 
+class ChunkTimeout(RuntimeError):
+    """A Chatterbox chunk exceeded its watchdog. The caller must fall back to a clean Kokoro take."""
+
+
+def chatterbox_chunks(plan: list[tuple[str, float]], size: int) -> list[tuple[str, float, int]]:
+    """Group 5–6 sentences per Chatterbox call: (text, gap after the group, sentence count)."""
+    groups: list[tuple[str, float, int]] = []
+    for start in range(0, len(plan), size):
+        group = plan[start : start + size]
+        text = " ".join(sentence for sentence, _ in group)
+        groups.append((text, group[-1][1], len(group)))
+    return groups
+
+
+def _chatterbox_generate(model, text: str, ref: Path, timeout: float):
+    """Run one generate call behind a watchdog so one stalled chunk cannot hang the whole autopilot."""
+    box: dict = {}
+
+    def run() -> None:
+        try:
+            box["wav"] = model.generate(
+                text,
+                audio_prompt_path=str(ref),
+                exaggeration=CHATTERBOX_EXAGGERATION,
+                cfg_weight=CHATTERBOX_CFG_WEIGHT,
+            )
+        except BaseException as exc:  # noqa: BLE001 - surfaced on the caller's thread
+            box["error"] = exc
+
+    worker = threading.Thread(target=run, name="chatterbox-chunk", daemon=True)
+    worker.start()
+    worker.join(timeout)
+    if worker.is_alive():
+        raise ChunkTimeout(f"Chatterbox chunk exceeded {timeout:.0f}s")
+    if "error" in box:
+        raise box["error"]
+    return box["wav"]
+
+
 def synthesise_chatterbox(plan: list[tuple[str, float]], ref: Path) -> tuple:
-    """Cloud voice: clone assets/kokoro_ref.wav sentence by sentence, with feeling.
+    """Cloud voice: clone assets/kokoro_ref.wav in 5–6 sentence chunks, with feeling.
 
     exaggeration 0.55 keeps the deadpan dry but lets punchlines land; cfg_weight 0.45 keeps it close to the
-    reference timbre without flattening the read. If the model cannot load (no torch/CUDA, missing weights),
-    the caller falls back to Kokoro instead of failing the run.
+    reference timbre without flattening the read. Grouping sentences cuts CPU time roughly 4x. Each chunk has
+    a watchdog; a stalled chunk raises ChunkTimeout so the caller can render the whole script with Kokoro.
     """
     import numpy as np
     import torch
@@ -313,22 +359,21 @@ def synthesise_chatterbox(plan: list[tuple[str, float]], ref: Path) -> tuple:
           f"(exaggeration={CHATTERBOX_EXAGGERATION}, cfg_weight={CHATTERBOX_CFG_WEIGHT})", flush=True)
     model = ChatterboxTTS.from_pretrained(device=device)
     sr = int(getattr(model, "sr", KOKORO_SR))
+    groups = chatterbox_chunks(plan, CHATTERBOX_CHUNK_SENTENCES)
+    print(f"  {len(plan)} sentences in {len(groups)} chunks of up to {CHATTERBOX_CHUNK_SENTENCES} "
+          f"(watchdog {CHATTERBOX_CHUNK_TIMEOUT:.0f}s/chunk)", flush=True)
     chunks = [np.zeros(int(LEAD_SILENCE * sr), dtype="float32")]
-    for i, (text, gap) in enumerate(plan, 1):
+    for i, (text, gap, count) in enumerate(groups, 1):
         t0 = time.time()
-        wav = model.generate(
-            text,
-            audio_prompt_path=str(ref),
-            exaggeration=CHATTERBOX_EXAGGERATION,
-            cfg_weight=CHATTERBOX_CFG_WEIGHT,
-        )
+        wav = _chatterbox_generate(model, text, ref, CHATTERBOX_CHUNK_TIMEOUT)
         if hasattr(wav, "detach"):
             wav = wav.detach().cpu().numpy()
         joined = np.asarray(wav, dtype="float32").reshape(-1)
         joined = trim_silence(joined, sr)
         chunks.append(joined)
         _join_gap(chunks, gap, sr)
-        print(f"  [{i}/{len(plan)}] {len(joined) / sr:5.2f}s +{gap:.2f}s  {text[:58]}", flush=True)
+        print(f"  [chunk {i}/{len(groups)} · {count} sentences] {len(joined) / sr:5.2f}s +{gap:.2f}s  "
+              f"{text[:58]}", flush=True)
         print(f"        ({time.time() - t0:.1f}s to synthesise)", flush=True)
     return np.concatenate(chunks), sr
 
@@ -339,6 +384,9 @@ def synthesise(plan: list[tuple[str, float]], voice: str, speed: float, engine: 
     if engine == "chatterbox":
         try:
             return synthesise_chatterbox(plan, ref)
+        except ChunkTimeout as exc:
+            print(f"  WARNING: {exc}; discarding the partial take and re-rendering with dynamic Kokoro",
+                  flush=True)
         except Exception as exc:  # noqa: BLE001 - a cloud hiccup must not kill the daily short
             if not chatterbox_available():
                 raise

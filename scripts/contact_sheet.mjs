@@ -37,8 +37,13 @@ const frames = SHOTS.map((s) => {
   const pick = Math.min(s.b - 1, s.a + Math.max(2, Math.round((s.b - s.a) * 0.35)));
   return { id: s.id, a: s.a, b: s.b, f: pick };
 });
+// Frame 0 is the cold open. Vision QA checks it separately for a blocked/buried camera, so render it in the
+// same bundle pass and copy it to out/frame0.jpg. It is never tiled into the shot sheet.
+const renderFrames = [...new Set([0, ...frames.map((x) => x.f)])];
 console.log("shots:", SHOTS.length, "| frames:", frames.map((x) => `${x.id}@${x.f}`).join(" "));
-execFileSync(process.execPath, ["scripts/stills.mjs", id, `out/sheet/s`, frames.map((x) => x.f).join(","), scale], { stdio: "inherit", cwd: root });
+execFileSync(process.execPath, ["scripts/stills.mjs", id, `out/sheet/s`, renderFrames.join(","), scale], { stdio: "inherit", cwd: root });
+fs.copyFileSync(path.join(dir, "s0.jpg"), path.join(root, "out", "frame0.jpg"));
+console.log("wrote out/frame0.jpg");
 
 // ---- tile: 4 x 4, each still scaled to 270x480, labelled with the shot id and its frame range ----
 const W = 270, H = 480;

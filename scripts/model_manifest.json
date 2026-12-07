@@ -1,0 +1,229 @@
+{
+  "note": "Source list for public/models/catalog.json. Every file is CC0-1.0. Run node scripts/model_catalog.mjs after changing this list.",
+  "models": [
+    {
+      "name": "sedan",
+      "file": "kenney/car/sedan.glb",
+      "category": "vehicle",
+      "source": "https://kenney.nl/assets/car-kit",
+      "license": "CC0-1.0"
+    },
+    {
+      "name": "sedan-sports",
+      "file": "kenney/car/sedan-sports.glb",
+      "category": "vehicle",
+      "source": "https://kenney.nl/assets/car-kit",
+      "license": "CC0-1.0"
+    },
+    {
+      "name": "truck",
+      "file": "kenney/car/truck.glb",
+      "category": "vehicle",
+      "source": "https://kenney.nl/assets/car-kit",
+      "license": "CC0-1.0"
+    },
+    {
+      "name": "van",
+      "file": "kenney/car/van.glb",
+      "category": "vehicle",
+      "source": "https://kenney.nl/assets/car-kit",
+      "license": "CC0-1.0"
+    },
+    {
+      "name": "taxi",
+      "file": "kenney/car/taxi.glb",
+      "category": "vehicle",
+      "source": "https://kenney.nl/assets/car-kit",
+      "license": "CC0-1.0"
+    },
+    {
+      "name": "police-car",
+      "file": "kenney/car/police.glb",
+      "category": "vehicle",
+      "source": "https://kenney.nl/assets/car-kit",
+      "license": "CC0-1.0"
+    },
+    {
+      "name": "firetruck",
+      "file": "kenney/car/firetruck.glb",
+      "category": "vehicle",
+      "source": "https://kenney.nl/assets/car-kit",
+      "license": "CC0-1.0"
+    },
+    {
+      "name": "tractor",
+      "file": "kenney/car/tractor.glb",
+      "category": "vehicle",
+      "source": "https://kenney.nl/assets/car-kit",
+      "license": "CC0-1.0"
+    },
+    {
+      "name": "boat-speed",
+      "file": "kenney/watercraft/boat-speed-a.glb",
+      "category": "watercraft",
+      "source": "https://kenney.nl/assets/watercraft-kit",
+      "license": "CC0-1.0"
+    },
+    {
+      "name": "boat-fishing",
+      "file": "kenney/watercraft/boat-fishing-small.glb",
+      "category": "watercraft",
+      "source": "https://kenney.nl/assets/watercraft-kit",
+      "license": "CC0-1.0"
+    },
+    {
+      "name": "ship-cargo",
+      "file": "kenney/watercraft/ship-cargo-a.glb",
+      "category": "watercraft",
+      "source": "https://kenney.nl/assets/watercraft-kit",
+      "license": "CC0-1.0"
+    },
+    {
+      "name": "ship-ocean-liner",
+      "file": "kenney/watercraft/ship-ocean-liner.glb",
+      "category": "watercraft",
+      "source": "https://kenney.nl/assets/watercraft-kit",
+      "license": "CC0-1.0"
+    },
+    {
+      "name": "cargo-container",
+      "file": "kenney/watercraft/cargo-container.glb",
+      "category": "prop",
+      "source": "https://kenney.nl/assets/watercraft-kit",
+      "license": "CC0-1.0"
+    },
+    {
+      "name": "skyscraper-a",
+      "file": "kenney/city/skyscraper-a.glb",
+      "category": "building",
+      "source": "https://kenney.nl/assets/city-kit-commercial",
+      "license": "CC0-1.0"
+    },
+    {
+      "name": "skyscraper-b",
+      "file": "kenney/city/skyscraper-b.glb",
+      "category": "building",
+      "source": "https://kenney.nl/assets/city-kit-commercial",
+      "license": "CC0-1.0"
+    },
+    {
+      "name": "office-tower",
+      "file": "kenney/city/office-tower.glb",
+      "category": "building",
+      "source": "https://kenney.nl/assets/city-kit-commercial",
+      "license": "CC0-1.0"
+    },
+    {
+      "name": "office-block",
+      "file": "kenney/city/office-block.glb",
+      "category": "building",
+      "source": "https://kenney.nl/assets/city-kit-commercial",
+      "license": "CC0-1.0"
+    },
+    {
+      "name": "house-1story",
+      "file": "quaternius/house-1story.glb",
+      "category": "building",
+      "source": "https://github.com/trebeljahr/quaternius-showcase/tree/main/public/glb/buildings_pack_3",
+      "license": "CC0-1.0"
+    },
+    {
+      "name": "house-2story",
+      "file": "quaternius/house-2story.glb",
+      "category": "building",
+      "source": "https://github.com/trebeljahr/quaternius-showcase/tree/main/public/glb/buildings_pack_3",
+      "license": "CC0-1.0"
+    },
+    {
+      "name": "building-4story",
+      "file": "quaternius/building-4story.glb",
+      "category": "building",
+      "source": "https://github.com/trebeljahr/quaternius-showcase/tree/main/public/glb/buildings_pack_3",
+      "license": "CC0-1.0"
+    },
+    {
+      "name": "pine-tree",
+      "file": "quaternius/pine-tree.glb",
+      "category": "nature",
+      "source": "https://github.com/trebeljahr/quaternius-showcase/tree/main/public/glb/nature_pack",
+      "license": "CC0-1.0"
+    },
+    {
+      "name": "common-tree",
+      "file": "quaternius/common-tree.glb",
+      "category": "nature",
+      "source": "https://github.com/trebeljahr/quaternius-showcase/tree/main/public/glb/nature_pack",
+      "license": "CC0-1.0"
+    },
+    {
+      "name": "dead-tree",
+      "file": "quaternius/dead-tree.glb",
+      "category": "nature",
+      "source": "https://github.com/trebeljahr/quaternius-showcase/tree/main/public/glb/nature_pack",
+      "license": "CC0-1.0"
+    },
+    {
+      "name": "rock-large",
+      "file": "quaternius/rock-large.glb",
+      "category": "nature",
+      "source": "https://github.com/trebeljahr/quaternius-showcase/tree/main/public/glb/nature_pack",
+      "license": "CC0-1.0"
+    },
+    {
+      "name": "rock-small",
+      "file": "quaternius/rock-small.glb",
+      "category": "nature",
+      "source": "https://github.com/trebeljahr/quaternius-showcase/tree/main/public/glb/nature_pack",
+      "license": "CC0-1.0"
+    },
+    {
+      "name": "worker-man",
+      "file": "quaternius/worker-man.glb",
+      "category": "person",
+      "source": "https://github.com/trebeljahr/quaternius-showcase/tree/main/public/glb/modular_men",
+      "license": "CC0-1.0"
+    },
+    {
+      "name": "worker-woman",
+      "file": "quaternius/worker-woman.glb",
+      "category": "person",
+      "source": "https://github.com/trebeljahr/quaternius-showcase/tree/main/public/glb/modular_women",
+      "license": "CC0-1.0"
+    },
+    {
+      "name": "person-casual",
+      "file": "quaternius/person-casual.glb",
+      "category": "person",
+      "source": "https://github.com/trebeljahr/quaternius-showcase/tree/main/public/glb/modular_men",
+      "license": "CC0-1.0"
+    },
+    {
+      "name": "person-suit",
+      "file": "quaternius/person-suit.glb",
+      "category": "person",
+      "source": "https://github.com/trebeljahr/quaternius-showcase/tree/main/public/glb/modular_men",
+      "license": "CC0-1.0"
+    },
+    {
+      "name": "barrel",
+      "file": "quaternius/barrel.glb",
+      "category": "prop",
+      "source": "https://github.com/trebeljahr/quaternius-showcase/tree/main/public/glb/real_time_strategy_pack",
+      "license": "CC0-1.0"
+    },
+    {
+      "name": "crate",
+      "file": "quaternius/crate.glb",
+      "category": "prop",
+      "source": "https://github.com/trebeljahr/quaternius-showcase/tree/main/public/glb/real_time_strategy_pack",
+      "license": "CC0-1.0"
+    },
+    {
+      "name": "airplane",
+      "file": "quaternius/airplane.glb",
+      "category": "aircraft",
+      "source": "https://github.com/anshaneja5/skyline-run (Quaternius Airplane Pack)",
+      "license": "CC0-1.0"
+    }
+  ]
+}

@@ -1,12 +1,13 @@
 name: auto short
 
 # Dryly Told daily autopilot.
-# 09:00 IST = 03:30 UTC. Also runs on demand (Actions -> auto short -> Run workflow).
-# Flow: generate + verify + commit -> Coldframe render (20 chunks) -> mux -> captions -> release -> webhook.
+# 21:17 UTC daily. Also runs on demand (Actions -> auto short -> Run workflow).
+# Flow: generate + verify (sheet + Gemini vision + tsc) + commit -> Coldframe render (20 chunks) ->
+# mux -> captions -> release -> webhook.
 
 on:
   schedule:
-    - cron: "0 23 * * *"
+    - cron: "17 21 * * *"
   workflow_dispatch:
     inputs:
       ping_only:
@@ -141,9 +142,15 @@ jobs:
         run: npm install -g opencode-ai && opencode --version
 
       - name: Check secrets
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
         run: |
           if [ -z "$NVIDIA_API_KEY" ]; then
             echo "::error::NVIDIA_API_KEY is not set on this repository"
+            exit 1
+          fi
+          if [ -z "$GEMINI_API_KEY" ]; then
+            echo "::error::GEMINI_API_KEY is not set on this repository (required by scripts/vision_qa.py)"
             exit 1
           fi
 
@@ -151,6 +158,8 @@ jobs:
         id: write
         timeout-minutes: 325
         continue-on-error: false
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
         run: |
           set -euo pipefail
 
@@ -169,7 +178,7 @@ jobs:
             git reset --hard HEAD >/dev/null 2>&1 || true
             git clean -fd >/dev/null 2>&1 || true
             rm -rf .autopilot
-            rm -f SCRIPT.md audio/voice.wav audio/words.json audio/mix.wav out/all_shots_sheet.jpg
+            rm -f SCRIPT.md audio/voice.wav audio/words.json audio/mix.wav out/all_shots_sheet.jpg out/frame0.jpg
           }
 
           try_model() {
@@ -256,6 +265,7 @@ jobs:
         env:
           SLUG: ${{ steps.meta.outputs.slug }}
           COMPOSITION: ${{ steps.meta.outputs.composition }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
         run: |
           set -euo pipefail
           fail() { echo "::error::$*"; exit 1; }
@@ -270,6 +280,7 @@ jobs:
           test -f audio/words.json || fail "audio/words.json is missing"
           test -f audio/mix.wav || fail "audio/mix.wav is missing"
           test -f out/all_shots_sheet.jpg || fail "out/all_shots_sheet.jpg is missing"
+          test -f out/frame0.jpg || fail "out/frame0.jpg is missing (vision QA needs the first rendered frame)"
 
           BEATS=$(jq -r .beats .autopilot/meta.json)
           test "$BEATS" -ge 8 && test "$BEATS" -le 12 || fail "beat count $BEATS is outside 8-12"
@@ -293,6 +304,7 @@ jobs:
           PY
 
           python scripts/sheet_qa.py out/all_shots_sheet.jpg --beats "$BEATS"
+          python scripts/vision_qa.py out/frame0.jpg out/all_shots_sheet.jpg
           ./node_modules/.bin/tsc --noEmit
 
       - name: Upload episode inputs
@@ -307,6 +319,7 @@ jobs:
             audio/words.json
             audio/mix.wav
             out/all_shots_sheet.jpg
+            out/frame0.jpg
             SCRIPT.md
 
       - name: Commit and push

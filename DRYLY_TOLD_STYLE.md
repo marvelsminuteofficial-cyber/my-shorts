@@ -8,11 +8,11 @@ QA scripts are the reference.
 
 ## 1. The one-sentence look
 
-**A bright, cinematic 3D miniature of the actual subject:** a story-specific sky, procedural materials, soft
-shadows and three-point light, shot by a camera that never parks — wide establishing shot, aggressive push or
-90–150° sweep into the hero detail, then a wide aftermath. Pure 3D cinema. The only persistent text is the
-burned lower-third caption; at most 1–2 tiny floating labels appear inside the 3D space when a number truly
-matters.
+**A bright, cinematic 3D miniature of the actual subject:** real CC0 GLB vehicles, buildings, people, trees and
+props in a bespoke set, a story-specific sky, procedural materials, soft shadows and three-point light, shot by
+a camera that never parks — wide establishing shot, aggressive push or 90–150° sweep into the hero detail, then
+a wide aftermath. Pure 3D cinema. The only persistent text is the burned lower-third caption; at most 1–2 tiny
+floating labels appear inside the 3D space when a number truly matters.
 
 Tone: dry, precise, quietly funny. The facts are the joke. The visuals are evidence, not decoration.
 
@@ -117,6 +117,15 @@ unrelated sets. Cut to a new world only when the story changes location.
 a grime map; a levee is concrete with form-board lines; a desert floor has contour and grit; water has moving
 ripples. Flat single-colour boxes are a failed beat.
 
+**Real catalog assets for real objects.** `public/models/` contains 20–35 CC0 GLBs (Kenney / Quaternius /
+Poly Haven, total ≤ 25 MB) with exact bounds in `public/models/catalog.json`. A sedan, truck, airplane,
+ship/boat, house, skyscraper, tree, worker/person, rock, barrel or crate must be loaded through
+`src/components/ModelAsset.tsx`, not approximated with a Lego stack of boxes. `ModelAsset` plants the
+model's bottom-centre on `position` using the catalog's `min.y` and `centerOffset`; pass `height` to scale it
+to the story's real size and keep it inside the set. Recolour or add a procedural map when the story needs a specific
+livery, rust, snow or damage. The GLB is the object; the bespoke set, damage, mechanism and camera are still
+written for this episode.
+
 Each scene file lives in `src/videos/<slug>/scenes/` and exports one component. `Story.tsx` maps the beat's
 `scene` id to that component. If a beat cannot show the real mechanism, build the closest physical model of it.
 A generic stand-in is a failed beat.
@@ -140,6 +149,14 @@ A generic stand-in is a failed beat.
   between beats inside that world.
 - **No parked camera:** if translation and rotation are both constant for more than 8 frames, the beat is
   broken.
+- **Camera clearance:** keep the camera at least 8% of the hero's largest dimension outside its bounding box.
+  Never clip into a mesh, wall, roof, vehicle body or particle cloud. A blocked frame fails even if the camera
+  is moving.
+- **Never fly below `y=0` under a floating building.** Low-angle and ground-level shots stay above the ground
+  plane. A structure the camera passes under needs a real foundation and visible supports.
+- **Underground = side cross-section.** For mines, tunnels, basements and buried pipes, cut the world open with
+  a clean vertical section: visible cut wall, readable room, camera outside the cut plane. Never dive through
+  terrain or look at the underside of the ground.
 - **Impact shake is mandatory.** Every explosion, collision, burst or collapse drives `shakeX`/`shakeY` with a
   decaying amplitude (`sin(t*90)` / `cos(t*77)`, 10–16 frames) and a 2–4 frame exposure flash.
 - **Every beat has continuous secondary animation.** The real mechanism, particles, debris, water, smoke or
@@ -203,8 +220,9 @@ A generic stand-in is a failed beat.
 | 9 | Consequence | the aftermath or standard | wide aftermath; the rebuilt thing, the law, the new route |
 | 10 | Callback | the opening subject, changed | return to the first image with the new fact |
 
-- **Frame 0 is mid-crisis.** No calm establishing shot, no fade-in from black, no title card. The first frame
-  is bright, moving and high-contrast.
+- **Frame 0 is a wide, clear, mid-crisis shot.** No calm establishing shot, no fade-in from black, no title
+  card, no blocked close-up, no texture filling the frame. The first frame is bright, moving and
+  high-contrast, with the hero object and the stakes readable at a glance.
 - One idea per beat. If a beat needs two ideas, split it.
 - Change visual scale and subject every beat; never reuse the same stand-in three beats in a row.
 - Hook first, resolution last. Sentence 1 opens a question and never reveals the twist.
@@ -250,6 +268,9 @@ A generic stand-in is a failed beat.
 
 **Do**
 - Build the actual subject for every beat: the real pipe, roof, vault, levee, room or instrument.
+- Load real vehicles, buildings, people, trees, rocks and props from `public/models/catalog.json` through
+  `ModelAsset`.
+- Keep the camera outside every bounding box; use a side cross-section for underground shots.
 - Give each episode its own bright atmosphere palette from the story.
 - Use one continuous 3D world and travel through it: wide → tight → wide.
 - Start frame 0 mid-crisis with bright, unmistakable motion.
@@ -265,14 +286,18 @@ A generic stand-in is a failed beat.
 - Don't render a pill badge, headline, subtitle, body copy, telemetry bar, chip, footer or source line.
 - Don't use a gentle pan, a static angle or a parked camera.
 - Don't open on a calm establishing shot or a fade from black.
-- Don't use flat single-colour boxes for hero objects.
+- Don't use flat single-colour boxes for hero objects, and don't fake a catalog vehicle, building, person,
+  tree, rock or prop with a Lego stack.
+- Don't bury the camera in a mesh, fly below `y=0` under a floating building, or look at the underside of the
+  ground.
 - Don't let a floating label enter the caption band (`y≈1240–1400`).
 - Don't pick a mass-casualty school tragedy, a shooting or a story built on dead children.
 - Don't stack two floating labels, two caption lines, or two competing focal points.
 - Don't use coral for decoration; it means failure or danger.
 - Don't use metric in the narration.
 - Don't generate imagery with AI, use stock footage, or trace another creator's frames.
-- Don't ship a frame you have not gated with `out/all_shots_sheet.jpg` + `sheet_qa.py`.
+- Don't ship a frame you have not gated with `out/frame0.jpg` + `out/all_shots_sheet.jpg`,
+  `sheet_qa.py` and `vision_qa.py`.
 
 ---
 
@@ -281,9 +306,12 @@ A generic stand-in is a failed beat.
 1. Is the sky a story-specific atmosphere, not the same navy every episode?
 2. Is this the actual subject — not a template scene, generic gear or dollhouse?
 3. Is the camera mid-move (wide push-in, 90–150° sweep, low-angle, pull-back), and is something else moving?
-4. Is frame 0 already mid-crisis, bright and high-contrast?
-5. Is the frame 85%+ pure 3D, with no pill, headline, subtitle, chip bar or footer?
-6. Are there at most 1–2 brief floating labels, both above `y=1240`?
-7. Are the hero meshes textured with procedural maps and lit by hemisphere + key + rim?
-8. Are `ACESFilmicToneMapping`, soft shadows, fog and `multisampling={2}` on, with no lens blur?
-9. Does this cut against the previous beat without feeling like a different channel?
+4. Is frame 0 a wide, clear, mid-crisis shot, bright and high-contrast?
+5. Is the camera outside every bounding box, above `y=0` under any structure, and is any underground shot a
+   clean side cross-section?
+6. Are vehicles, buildings, people, trees, rocks and props real catalog GLBs, planted on the ground?
+7. Is the frame 85%+ pure 3D, with no pill, headline, subtitle, chip bar or footer?
+8. Are there at most 1–2 brief floating labels, both above `y=1240`?
+9. Are the hero meshes textured with procedural maps and lit by hemisphere + key + rim?
+10. Are `ACESFilmicToneMapping`, soft shadows, fog and `multisampling={2}` on, with no lens blur?
+11. Does this cut against the previous beat without feeling like a different channel?
