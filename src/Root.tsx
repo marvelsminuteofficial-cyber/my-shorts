@@ -9,6 +9,7 @@ import { DrylyStory as NewLondonStory, DRYLY_VIDEO as NEWLONDON_VIDEO } from "./
 import { ExplodingWhaleStory, EXPLODING_WHALE_VIDEO } from "./videos/exploding-whale/Story";
 import { CiticorpStory, CITICORP_VIDEO } from "./videos/citicorp/Story";
 import { GoldsboroStory, GOLDSBORO_VIDEO } from "./videos/goldsboro/Story";
+import { ChicagoFloodStory, CHICAGO_FLOOD_VIDEO } from "./videos/chicago-flood/Story";
 
 export const RemotionRoot: React.FC = () => {
   return (
@@ -96,6 +97,15 @@ export const RemotionRoot: React.FC = () => {
         fps={GOLDSBORO_VIDEO.fps}
         width={GOLDSBORO_VIDEO.width}
         height={GOLDSBORO_VIDEO.height}
+      />
+      {/* Chicago, April 13, 1992: the pile that let the river into the freight tunnels. */}
+      <Composition
+        id="ChicagoFlood"
+        component={ChicagoFloodStory}
+        durationInFrames={CHICAGO_FLOOD_VIDEO.durationInFrames}
+        fps={CHICAGO_FLOOD_VIDEO.fps}
+        width={CHICAGO_FLOOD_VIDEO.width}
+        height={CHICAGO_FLOOD_VIDEO.height}
       />
     </>
   );

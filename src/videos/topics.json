@@ -57,6 +57,13 @@
       "composition": "Goldsboro",
       "title": "The Two H-Bombs That Fell on a North Carolina Farm",
       "date": "2026-12-06"
+    },
+    {
+      "slug": "chicago-flood",
+      "folder": "src/videos/chicago-flood",
+      "composition": "ChicagoFlood",
+      "title": "The Piling That Flooded the Chicago Loop",
+      "date": "2026-12-07"
     }
   ]
 }

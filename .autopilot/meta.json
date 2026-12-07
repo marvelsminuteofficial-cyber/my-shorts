@@ -1,8 +1,8 @@
 {
-  "slug": "goldsboro",
-  "composition": "Goldsboro",
-  "title": "The Two H-Bombs That Fell on a North Carolina Farm",
-  "description": "At 12:35 a.m. on January 24, 1961, a leaking B-52 broke up over Faro, North Carolina and dropped two Mark 39 hydrogen bombs, each good for 3.8 megatons. One bomb ran its whole firing chain and stopped dead at a single low-voltage safe switch; the other buried its fusion stage a hundred eighty feet under a plowed field, where it still sits. Engineers later wrote that one switch stood between America and catastrophe.",
+  "slug": "chicago-flood",
+  "composition": "ChicagoFlood",
+  "title": "The Piling That Flooded the Chicago Loop",
+  "description": "At 5:57 a.m. on April 13, 1992, a pile driven into the Chicago riverbed three and a half feet from a freight tunnel abandoned in 1959 let 250 million gallons of river into sixty miles of tunnel forty feet under the Loop. Downtown flooded from below while the street above stayed dry, the damage bill came in near two billion dollars, nobody died, and the city still argues with insurers over one word: leak, or flood.",
   "beats": 12,
-  "durationSeconds": 52.9
+  "durationSeconds": 54.0
 }

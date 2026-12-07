@@ -1,32 +1,33 @@
-# The Two H-Bombs That Fell on a North Carolina Farm
+# The Piling That Flooded Downtown Chicago
 
 ## Facts
 
 | Claim | Value | Source URL |
 |---|---|---|
-| Crash | January 24, 1961, 12:35 a.m. EST; a B-52G from Seymour Johnson AFB broke up in mid-air near Faro, North Carolina, north of Goldsboro; wreckage covered two square miles of tobacco and cotton farmland | https://en.wikipedia.org/wiki/1961_Goldsboro_B-52_crash |
-| Mission | The bomber was on the Strategic Air Command "Cover All" airborne-alert ladder; a fuel leak appeared in the right wing during an aborted mid-air refueling, and 37,000 pounds of fuel was lost in three minutes | https://en.wikipedia.org/wiki/1961_Goldsboro_B-52_crash |
-| Crew | Eight crew bailed out at 9,000 feet; Lt. Adam Mattocks is the only person known to have bailed out of a B-52's top hatch; one man died on parachute landing and two died in the crash | https://en.wikipedia.org/wiki/1961_Goldsboro_B-52_crash |
-| Weapons | Two Mark 39 Mod 2 thermonuclear bombs, each up to 3.8 megatons maximum yield, each 9,000-10,000 pounds | https://en.wikipedia.org/wiki/1961_Goldsboro_B-52_crash |
-| Bomb No. 1 (serial 434909) | Flung out around 9,000 feet; the accident pulled its safing pins; its arming rods retracted, firing the MC-845 Bisch generator, the MC-543 42-second timer and the MC-641 high-voltage thermal battery; the MC-772 Arm/Safe Switch was found still in "Safe", so the X-Unit never charged; found upright with its parachute in trees, nose 18 inches in the soil, "negligible damage" | https://en.wikipedia.org/wiki/1961_Goldsboro_B-52_crash |
-| Bomb No. 2 (serial 359943) | Separated in free-fall between 2,000 and 5,000 feet; its parachute did not deploy; it dug a crater five feet deep and nine feet wide; its timer ran only 12-15 seconds so the high-voltage thermal battery never charged; its MC-772 switch indicator showed "Arm" but impact shock had disconnected it from its contacts, so it was never electrically armed | https://en.wikipedia.org/wiki/1961_Goldsboro_B-52_crash |
-| The dig | The bomb's primary was recovered January 30 at about 20 feet deep; excavation reached 42 feet and was abandoned in freezing cold with a high water table; the fusion secondary was never recovered, and UNC-Chapel Hill put it at 180 ± 10 feet down | https://en.wikipedia.org/wiki/1961_Goldsboro_B-52_crash |
-| The assessment | Sandia supervisor Parker F. Jones, reassessing in 1969: "one simple, dynamo-technology, low voltage switch stood between the United States and a major catastrophe" | https://en.wikipedia.org/wiki/1961_Goldsboro_B-52_crash |
-| The fix | Safety modification Alt 197 replaced the MC-772 Arm/Safe switch with the MC-1288, which cuts power to the whole bomb in "Safe"; every unmodified Mark 39 Mod 2 was red-lined until it was fitted | https://en.wikipedia.org/wiki/1961_Goldsboro_B-52_crash |
-| The easement | In 1962 the landowner was paid $1,000 for a perpetual 200-foot radius circular easement over the buried remains (35°29'37"N 77°51'30"W) | https://en.wikipedia.org/wiki/1961_Goldsboro_B-52_crash |
-| The reporting | Next-day papers described "two unarmed nuclear weapons"; Time specified "H-bombs" in March 1961 | https://en.wikipedia.org/wiki/1961_Goldsboro_B-52_crash |
+| The event | April 13, 1992: repair work on the Kinzie Street Bridge damaged the wall of a disused utility tunnel beneath the Chicago River, and an estimated 250 million US gallons flooded basements and the underground Pedway across the Loop | https://en.wikipedia.org/wiki/Chicago_flood |
+| The cause | Rehabilitation required new pilings; the city allowed them to be installed 3.5 feet south of the old ones. One piling on the east bank was driven into the riverbed alongside the tunnel's north wall. It did not punch through, but displaced clay breached the wall, and the clay between the water and the breach later liquefied | https://en.wikipedia.org/wiki/Chicago_flood |
+| The forgotten tunnel | About 60 miles of Chicago Tunnel Company freight tunnel, typically 7 ft 6 in high and 6 ft wide, running 40 ft below street level, dug through soft blue clay | https://en.wikipedia.org/wiki/Chicago_Tunnel_Company |
+| The history | Franchise granted in 1899 to carry telephone cables; freight service from 1903-1905; the company abandoned in 1959 and its assets were auctioned that October for $64,000 | https://en.wikipedia.org/wiki/Chicago_Tunnel_Company |
+| The missed warning | A telecommunications worker inspecting a cable found the leak while it was still passing mud, videotaped it and sent it to the city, which saw nothing serious and began a formal bid process to repair it | https://en.wikipedia.org/wiki/Chicago_flood |
+| The flood timeline | Merchandise Mart declared a water emergency at 5:57 a.m.; City Hall began to flood by 6:02 a.m.; the Federal Reserve Bank at 8:29 a.m.; the Chicago Hilton and Towers at 12:08 p.m. The delay came from sections closed in 1942 and boardings that were not watertight | https://en.wikipedia.org/wiki/Chicago_Tunnel_Company |
+| The scale | At its height some buildings had 40 feet of water in their lower levels while street level stayed dry; the Loop and financial district were evacuated; power and gas were cut as a precaution; trading at the Board of Trade and the Mercantile Exchange ended mid-morning | https://en.wikipedia.org/wiki/Chicago_flood |
+| The drain clue | WMAQ reporter Larry Langford heard Merchandise Mart security report fish in the basement water, drove there and saw water swirling near a piling like a bathtub drain; emergency services converged within minutes | https://en.wikipedia.org/wiki/Chicago_flood |
+| The repair | 65 truckloads of rocks, cement and old mattresses; the river level was lowered by opening the locks downstream of Chicago; the leak was finally plugged with fast-setting concrete placed in drilled shafts by Kenny Construction, concrete designed by Brian Rice, with police escorts for the delivery trucks | https://en.wikipedia.org/wiki/Chicago_flood |
+| The bill | Three days before business resumed, about $1.95 billion in damage in 1992 dollars; the IRS granted natural-disaster extensions because the flood fell near Tax Day | https://en.wikipedia.org/wiki/Chicago_flood |
+| The legal tail | The insurer's fight turned on the word "flood" versus "leak", because floods were not covered; it was ruled a leak, so many still call it the Great Chicago Leak. Great Lakes Dredge and Dock was cleared, and the Supreme Court applied admiralty law in Jerome B. Grubart, Inc. v. Great Lakes Dredge & Dock Co., 513 U.S. 527 (1995) | https://en.wikipedia.org/wiki/Chicago_flood |
+| Today | The city took over maintenance, watertight hatches were installed at the river crossings, and the tunnels still carry power and communication cables | https://en.wikipedia.org/wiki/Chicago_Tunnel_Company |
 
 ## Voice script
 
-Two hydrogen bombs fell from a burning plane over North Carolina, and both began arming themselves.
-The B-52 flew alerts when a wing began leaking jet fuel.
-The crew jumped at nine thousand feet; the plane spun into a field.
-The first bomb came loose, and the wind ripped out its arming pin.
-That started a chain: generator, timer, charging battery, crush switch.
-The timer ran forty-two seconds; the parachute lowered it into a field.
-One part stayed quiet: the arm-and-safe switch, driven by twenty-eight volts.
-The second bomb punched a five-foot hole in the mud.
-Its switch showed arm, but its clock had run twelve seconds.
-Its fusion stage never came up; it sits 180 feet down.
-An engineer wrote that one low-voltage switch stood between America and catastrophe.
-The plane fell at half past midnight; one part is still down there.
+A bridge crew drove a steel piling into the Chicago riverbed, and water started going somewhere nobody had planned.
+It was April 1992, and the piling sat beside a coal tunnel dug in 1899.
+Sixty miles of tunnel ran forty feet below the street.
+The piling never punched a hole; it packed wet clay, and clay can flow.
+For weeks it passed only mud; a cable worker filmed it.
+The city opened a bidding process, and waited.
+Then the clay gave way, and 250 million gallons of river poured in.
+Basements took on forty feet of water; the street stayed dry.
+A reporter heard about fish in a basement, then found water swirling like a drain.
+Workers plugged the hole with sixty-five truckloads of rock.
+Downtown reopened three days later, with a two-billion-dollar bill.
+Nobody died, and the tunnel still carries fiber.
