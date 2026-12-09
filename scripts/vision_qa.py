@@ -15,6 +15,8 @@ Environment
   GEMINI_TIMEOUT   optional, default 120 seconds per request
 
 Exit 0 = both images pass. Exit 1 = blocked/buried/floating/mismatched shot, or the API failed.
+Fix policy: at most MAX_FIX_ROUNDS = 2 QA rounds (initial check + one recheck). On a second failure, stop and
+report the exact shot and fix instead of regenerating stills indefinitely.
 """
 
 from __future__ import annotations
@@ -33,6 +35,8 @@ from pathlib import Path
 API_ROOT = "https://generativelanguage.googleapis.com/v1beta/models"
 DEFAULT_MODEL = os.environ.get("GEMINI_MODEL", "gemini-2.5-flash")
 DEFAULT_TIMEOUT = int(os.environ.get("GEMINI_TIMEOUT", "120"))
+# The author gets one check and one recheck after fixes. A third round is a hung loop, not more QA.
+MAX_FIX_ROUNDS = 2
 
 RUBRIC = """You are the final visual gate for a vertical 1080x1920 documentary short made in Three.js.
 You see two images:
@@ -175,6 +179,7 @@ def main() -> None:
     else:
         sys.exit(f"FAIL: Gemini vision QA could not run ({last_error})")
 
+    verdict["fixRoundCap"] = MAX_FIX_ROUNDS
     out = Path(args.json)
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(json.dumps(verdict, indent=2) + "\n", encoding="utf-8")
@@ -195,6 +200,11 @@ def main() -> None:
     print(f"vision_qa: {'PASS' if passed else 'FAIL'} — {verdict.get('summary', '')}")
     print(f"wrote {out}")
     if not passed:
+        print(
+            f"vision_qa: fix round cap is {MAX_FIX_ROUNDS}. Apply the fixes above and re-run once; "
+            "if the recheck still fails, stop and report the exact shot and fix.",
+            file=sys.stderr,
+        )
         sys.exit(1)
 
 

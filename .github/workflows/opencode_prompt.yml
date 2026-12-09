@@ -1,0 +1,84 @@
+name: opencode prompt
+
+# Phone-controlled OpenCode run. Trigger from the GitHub mobile app or Actions page with a free-form
+# prompt and a model, then let the agent edit the repo, typecheck, commit and push to main.
+on:
+  workflow_dispatch:
+    inputs:
+      prompt:
+        description: "Prompt for OpenCode"
+        required: true
+        type: string
+      model:
+        description: "Model"
+        required: true
+        default: "nvidia/z-ai/glm-5.3-flash"
+        type: choice
+        options:
+          - nvidia/z-ai/glm-5.3-flash
+          - nvidia/stepfun-ai/step-5-preview
+
+concurrency:
+  group: opencode-prompt
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  run:
+    name: edit, typecheck and push
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      - name: Checkout main
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          token: ${{ secrets.AUTOPILOT_PAT || secrets.GITHUB_TOKEN }}
+          fetch-depth: 0
+
+      - name: Set up Node 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: Install Node deps
+        run: npm ci
+
+      - name: Install opencode
+        run: npm install -g opencode-ai && opencode --version
+
+      - name: Run OpenCode
+        env:
+          NVIDIA_API_KEY: ${{ secrets.NVIDIA_API_KEY }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          MODEL: ${{ inputs.model }}
+          PROMPT: ${{ inputs.prompt }}
+        run: |
+          set -euo pipefail
+          if [ -z "$NVIDIA_API_KEY" ]; then
+            echo "::error::NVIDIA_API_KEY is not set on this repository"
+            exit 1
+          fi
+          opencode run --agent build --auto --model "$MODEL" "$PROMPT"
+
+      - name: Typecheck
+        run: npx tsc --noEmit
+
+      - name: Commit and push
+        env:
+          PROMPT: ${{ inputs.prompt }}
+        run: |
+          set -euo pipefail
+          git config user.name "opencode-phone"
+          git config user.email "opencode@users.noreply.github.com"
+          if [ -z "$(git status --porcelain)" ]; then
+            echo "No file changes; nothing to commit."
+            exit 0
+          fi
+          TITLE=$(printf '%s' "$PROMPT" | head -n 1 | cut -c1-72)
+          git add -A
+          git commit -m "opencode: $TITLE"
+          git push origin HEAD:main

@@ -85,7 +85,7 @@ Rules:
 
 ---
 
-## 4. Bespoke scenes — build the real thing
+## 4. Bespoke worlds — build the real thing in four files
 
 Every beat is a live Remotion + Three.js scene written for that episode. There is no scene library. The
 examples below are **ways of thinking**, never code to copy, import or adapt.
@@ -126,9 +126,12 @@ to the story's real size and keep it inside the set. Recolour or add a procedura
 livery, rust, snow or damage. The GLB is the object; the bespoke set, damage, mechanism and camera are still
 written for this episode.
 
-Each scene file lives in `src/videos/<slug>/scenes/` and exports one component. `Story.tsx` maps the beat's
-`scene` id to that component. If a beat cannot show the real mechanism, build the closest physical model of it.
-A generic stand-in is a failed beat.
+**Four files per episode.** `src/videos/<slug>/` holds exactly `beats.ts`, `world.ts`, `Story.tsx` and
+`meta.json`. `world.ts` owns the palette, procedural textures, rig/camera helpers, catalog GLB placements and
+all 8–12 beat components. `Story.tsx` owns the composition, transitions, optional labels and one `switch` on
+`beat.scene`. `meta.json` owns the title and metadata. No `scenes/` folder, no `palette.ts`, `textures.ts`,
+`labels.ts`, `subjects.ts`, `rig.ts`, and no one-file-per-beat bloat. If a beat cannot show the real mechanism,
+build the closest physical model of it inside `world.ts`. A generic stand-in is a failed beat.
 
 ---
 
@@ -268,6 +271,7 @@ A generic stand-in is a failed beat.
 
 **Do**
 - Build the actual subject for every beat: the real pipe, roof, vault, levee, room or instrument.
+- Keep each episode to four files: `beats.ts`, `world.ts`, `Story.tsx`, `meta.json`.
 - Load real vehicles, buildings, people, trees, rocks and props from `public/models/catalog.json` through
   `ModelAsset`.
 - Keep the camera outside every bounding box; use a side cross-section for underground shots.
@@ -295,9 +299,11 @@ A generic stand-in is a failed beat.
 - Don't stack two floating labels, two caption lines, or two competing focal points.
 - Don't use coral for decoration; it means failure or danger.
 - Don't use metric in the narration.
+- Don't create a `scenes/` folder, `palette.ts`, `textures.ts`, `labels.ts`, `subjects.ts`, `rig.ts`, or one
+  file per beat.
 - Don't generate imagery with AI, use stock footage, or trace another creator's frames.
 - Don't ship a frame you have not gated with `out/frame0.jpg` + `out/all_shots_sheet.jpg`,
-  `sheet_qa.py` and `vision_qa.py`.
+  `sheet_qa.py` and `vision_qa.py`. Cap the gate at 2 vision-QA rounds; report rather than loop.
 
 ---
 

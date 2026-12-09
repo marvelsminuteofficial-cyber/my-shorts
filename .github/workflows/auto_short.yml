@@ -156,7 +156,7 @@ jobs:
 
       - name: Write the episode
         id: write
-        timeout-minutes: 325
+        timeout-minutes: 315
         continue-on-error: false
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
@@ -164,11 +164,11 @@ jobs:
           set -euo pipefail
 
           PROMPT="$(cat .github/prompts/auto_short.md)"
-          # 2-tier fallback: Step 5 Preview gets one 3-hour attempt, then GLM-5.3-Flash gets two
-          # 70-minute attempts. Every failed attempt resets the checkout and sleeps 45 s before the next.
+          # 2-tier fallback: Step 5 Preview gets one 3-hour attempt, then GLM-5.3-Flash gets one
+          # 2-hour backup attempt. A failed tier resets the checkout and sleeps 45 s before the next.
           TIERS=(
             "nvidia/stepfun-ai/step-5-preview|180m|1"
-            "nvidia/z-ai/glm-5.3-flash|70m|2"
+            "nvidia/z-ai/glm-5.3-flash|120m|1"
           )
           SLEEP=45
 
@@ -272,7 +272,9 @@ jobs:
 
           test -f SCRIPT.md || fail "SCRIPT.md is missing"
           test -d "src/videos/$SLUG" || fail "src/videos/$SLUG is missing"
-          test -f "src/videos/$SLUG/beats.ts" || fail "beats.ts is missing"
+          FILES=$(find "src/videos/$SLUG" -mindepth 1 -maxdepth 1 -printf '%f\n' | sort | tr '\n' ' ')
+          test "$FILES" = "Story.tsx beats.ts meta.json world.ts " || \
+            fail "episode must be exactly four files (Story.tsx, beats.ts, meta.json, world.ts); found: $FILES"
           grep -q "$COMPOSITION" src/Root.tsx || fail "composition $COMPOSITION is not registered in src/Root.tsx"
           grep -q "$SLUG" src/videos/topics.json || fail "topic $SLUG is not in src/videos/topics.json"
 

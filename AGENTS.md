@@ -67,7 +67,7 @@ accents stay consistent across episodes.
 - Glow is additive light on emissive geometry (points, sprites, emissive materials). Gradients are atmosphere
   only: sky, scrims, vignette, scan bands. Never a decorative panel fill.
 
-### 1.2 Bespoke scenes only — the template is not a scene library
+### 1.2 Four-file episodes — bespoke worlds, not a scene library
 
 **Hard ban.** Never import, copy or adapt `src/videos/dryly-template/scenes/*` (`GlobeScene`, `LayersScene`,
 `BlueprintScene`, `CutawayScene`), `plates.tsx`, or any pre-built scene from another episode. Do not
@@ -75,8 +75,13 @@ accents stay consistent across episodes.
 drill rigs as visual stand-ins. The template may be read only for the palette constants, font loading, the
 `BEATS` manifest shape and the QA plumbing — never for geometry or shot code.
 
-Every episode builds its own scene components inside `src/videos/<slug>/scenes/`, from scratch, for that
-story's actual subject. The scene vocabulary comes from the facts:
+**Four-file budget.** Every episode is exactly four files under `src/videos/<slug>/`: `beats.ts`, `world.ts`,
+`Story.tsx` and `meta.json`. `world.ts` owns the story palette, procedural textures, rig/camera helpers,
+catalog GLB placements and all 8–12 beat components. `Story.tsx` owns the composition, transitions, optional
+labels and one `switch` on `beat.scene`. `meta.json` owns the title and metadata. Never create a `scenes/`
+folder, `palette.ts`, `textures.ts`, `labels.ts`, `subjects.ts`, `rig.ts` or one file per beat; that is the
+16-file bloat this rule exists to stop. Write each episode from scratch for that story's actual subject. The
+scene vocabulary comes from the facts:
 
 - a gas-line story → the real pipe run, valve, crawlspace, rising gas cloud, sparking switch, and the roof and
   walls failing in slow motion;
@@ -99,9 +104,9 @@ skyscraper, tree, worker/person, rock, barrel or crate on screen, load the catal
 - **Placement:** `ModelAsset` anchors the model's bottom-centre at `position` using `min.y` for the ground and
   `centerOffset` for x/z centring. Scale it to the story's real size and keep its footprint inside the set. A
   floating building is a failed beat.
-- **Bespoke scenes still win.** The GLB is the correct physical object, not the whole shot. Build the story's
-  actual mechanism, terrain, damage and consequences around it. Never dump a model at the origin and call it a
-  scene.
+- **Bespoke worlds still win.** The GLB is the correct physical object, not the whole shot. Build the story's
+  actual mechanism, terrain, damage and consequences around it inside `world.ts`. Never dump a model at the
+  origin and call it a scene.
 - **Materials:** recolour or add a procedural `CanvasTexture` when the story needs a specific livery, rust,
   snow or damage. No glossy PBR, no environment maps.
 - **Budget:** every added model must be low-poly and small. Never exceed 25 MB total in `public/models/`.
@@ -299,8 +304,10 @@ One permanent narrator for every episode. See `make_voice.py`.
   `contact_sheet.mjs` writes both files in one bundle pass. `sheet_qa.py` checks the tile count,
   brightness/contrast spread, colour drift and writes `out/sheet_qa.json`. `vision_qa.py` sends the two
   stills to Gemini (`GEMINI_API_KEY`) and fails with an exact per-shot fix for a blocked Frame 0, a buried or
-  underground camera, a floating building, a dead tile, an overlay violation or a story mismatch. A failing
-  gate is a red render: fix the composition and rerun all checks. Do not add extra stills to “check” a tile.
+  underground camera, a floating building, a dead tile, an overlay violation or a story mismatch. **Cap the
+  fix loop at 2 vision-QA rounds**: the first check plus one recheck after fixes. If the recheck still fails,
+  stop and report the exact shot and required fix; do not keep regenerating stills. Do not add extra stills to
+  “check” a tile.
 - **Overlay check (source inspection, not pixels):** no beat may render a pill badge, headline, subtitle, body
   copy, telemetry bar, evidence chip, footer or source line. The only persistent text after the final mux is
   the burned caption layer. Floating labels are capped at 1–2 per beat and must be brief.
@@ -332,19 +339,30 @@ Never commit rendered MP4s, `out/`, `audio/*.wav` (except the 10 s reference), o
 - picks a fresh true story from anywhere in the world with `opencode run` and the NVIDIA endpoint
   (`NVIDIA_API_KEY`), written for a US audience in fifth-grade English with US units,
 - uses **`nvidia/stepfun-ai/step-5-preview`** at `reasoningEffort: high` for one 180-minute attempt, then
-  **`nvidia/z-ai/glm-5.3-flash`** at `reasoningEffort: high` for two 70-minute attempts, with a 45-second
-  sleep and a clean checkout between failed attempts,
-- generates `SCRIPT.md`, `audio/voice.wav`, `audio/words.json`, `audio/mix.wav` and a new composition with
-  bespoke story-specific scenes, catalog GLBs, a story atmosphere palette, procedural materials, soft
-  shadows, ACES tone mapping and no overlay chrome,
+  **`nvidia/z-ai/glm-5.3-flash`** at `reasoningEffort: high` for one 120-minute backup attempt, with a
+  45-second sleep and a clean checkout between tiers,
+- generates `SCRIPT.md`, `audio/voice.wav`, `audio/words.json`, `audio/mix.wav` and a new four-file
+  composition (`beats.ts`, `world.ts`, `Story.tsx`, `meta.json`) with catalog GLBs, a story atmosphere
+  palette, procedural materials, soft shadows, ACES tone mapping and no overlay chrome,
 - gates `out/frame0.jpg` + `out/all_shots_sheet.jpg` with `sheet_qa.py`, `vision_qa.py` (Gemini,
   `GEMINI_API_KEY`) and `tsc --noEmit`, commits and pushes,
 - renders through Coldframe (`--chunks 20`), muxes audio, burns captions,
 - publishes a GitHub Release and POSTs the JSON to `MAKE_WEBHOOK_URL`.
 
-Timeouts: write step 325 minutes, build job 335 minutes, render job 120 minutes. The workflow must never reuse
+Timeouts: write step 315 minutes, build job 335 minutes, render job 120 minutes. The workflow must never reuse
 a topic in `src/videos/topics.json`, must fail loudly if the sheet is missing, and must stop before publishing
 if QA fails. Manual test: **Actions → auto short → Run workflow**.
+
+The autopilot verifies the four-file budget before committing: `src/videos/<slug>/` must contain exactly
+`Story.tsx`, `beats.ts`, `meta.json` and `world.ts`. A `scenes/` folder or per-beat files fails the run.
+
+### 8.1 Phone-controlled OpenCode prompt
+
+`.github/workflows/opencode_prompt.yml` is a manual `workflow_dispatch` job for edits from a phone. It takes a
+required free-form `prompt` and a `model` choice (`nvidia/z-ai/glm-5.3-flash` or
+`nvidia/stepfun-ai/step-5-preview`). It checks out `main` with `AUTOPILOT_PAT || GITHUB_TOKEN`, installs Node 20
+and `opencode-ai`, runs `opencode run --agent build --auto --model <model> <prompt>` with `NVIDIA_API_KEY`,
+typechecks with `npx tsc --noEmit`, then commits and pushes only if files changed.
 
 ---
 
@@ -352,17 +370,19 @@ if QA fails. Manual test: **Actions → auto short → Run workflow**.
 
 1. Topic + facts + sources → `SCRIPT.md` (US units, fifth-grade English, mid-crisis first sentence).
 2. `python make_voice.py SCRIPT.md` → `audio/voice.wav` + `audio/words.json` (cloud clone or dynamic Kokoro).
-3. Create `src/videos/<name>/` from scratch: choose the story atmosphere palette, write the `BEATS` manifest,
-   build one continuous 3D world, and write bespoke `scenes/` for this story. Never copy the template folder
-   or import its scenes. Load every vehicle, building, person, tree, rock and prop from
-   `public/models/catalog.json` through `ModelAsset`. Register the composition in `src/Root.tsx`.
-4. Build 8–12 bespoke live beats. Frame 0 is a wide, clear, mid-crisis shot. Every beat gets a bold continuous
-   camera move (wide push-in or 90–150° sweep), procedural `CanvasTexture` materials,
-   `castShadow`/`receiveShadow`, bright hemisphere + key + rim lighting, `ACESFilmicToneMapping` at 1.15,
-   particles and continuous secondary motion. Keep the camera outside every bounding box, never below `y=0`
-   under a floating building, and use a side cross-section for underground shots. No headline, subtitle,
+3. Create `src/videos/<name>/` from scratch as exactly four files: `beats.ts` (manifest), `world.ts` (story
+   atmosphere palette, procedural textures, rig, catalog GLB placements and all beat components), `Story.tsx`
+   (composition and one `switch` on `beat.scene`) and `meta.json` (metadata). Never copy the template folder,
+   import its scenes, or create a `scenes/` folder. Load every vehicle, building, person, tree, rock and prop
+   from `public/models/catalog.json` through `ModelAsset`. Register the composition in `src/Root.tsx`.
+4. Build 8–12 bespoke live beats inside `world.ts` + `Story.tsx`. Frame 0 is a wide, clear, mid-crisis shot.
+   Every beat gets a bold continuous camera move (wide push-in or 90–150° sweep), procedural `CanvasTexture`
+   materials, `castShadow`/`receiveShadow`, bright hemisphere + key + rim lighting, `ACESFilmicToneMapping` at
+   1.15, particles and continuous secondary motion. Keep the camera outside every bounding box, never below
+   `y=0` under a floating building, and use a side cross-section for underground shots. No headline, subtitle,
    telemetry, chips or footer; at most 1–2 brief floating labels.
 5. `python templates/audio/mix.py` → `audio/mix.wav` with the 0.5 s fade-out.
 6. Generate `out/frame0.jpg` + `out/all_shots_sheet.jpg` → run `sheet_qa.py` + `vision_qa.py` +
-   `./node_modules/.bin/tsc --noEmit` → fix every flag → commit/push → Coldframe 20 → mux → captions → QA.
+   `./node_modules/.bin/tsc --noEmit` → fix every flag (max 2 vision-QA rounds) → commit/push → Coldframe
+   20 → mux → captions → QA.
 7. Release + webhook.

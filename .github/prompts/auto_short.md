@@ -83,10 +83,11 @@ Confirm `audio/voice.wav` and `audio/words.json` exist. Do not hand-edit either 
 
 ## 4. Build the composition — bespoke 3D cinema only
 
-Create `src/videos/<slug>/` yourself. **Do not** `cp -r src/videos/dryly-template`, **do not** import
-`../dryly-template/scenes/*`, and **do not** reuse generic gears, pistons, dollhouses, globes or drill rigs.
-The template is reference only for palette constants, font loading, the `BEATS` manifest shape and the QA
-plumbing.
+Create `src/videos/<slug>/` yourself as **exactly four files**: `beats.ts`, `world.ts`, `Story.tsx` and
+`meta.json`. **Do not** `cp -r src/videos/dryly-template`, **do not** import `../dryly-template/scenes/*`,
+**do not** create a `scenes/` folder or one file per beat, and **do not** reuse generic gears, pistons,
+dollhouses, globes or drill rigs. The template is reference only for palette constants, font loading, the
+`BEATS` manifest shape and the QA plumbing.
 
 ### 4.1 Story atmosphere, not one repeated sky
 
@@ -100,9 +101,12 @@ plumbing.
 
 - Build the set once and move the camera through it. Adjacent beats are camera positions in the same world —
   wide establishing shot → tight detail → wide aftermath — not a series of unrelated sets.
-- Write every scene component from scratch in `src/videos/<slug>/scenes/`, modelling the story's actual
-  subject: the real pipes, valves, crawlspaces, switches, roofs, vehicles, terrain, rooms or instruments.
-  Build the mechanism that failed, the space it failed in, and the consequence.
+- Put the whole episode in `world.ts` + `Story.tsx`. `world.ts` owns the story palette, procedural textures,
+  rig/camera helpers, catalog GLB placements and every beat component; `Story.tsx` owns the composition and
+  one `switch` on `beat.scene`. Do not create a `scenes/` folder, `palette.ts`, `textures.ts`, `labels.ts`,
+  `subjects.ts`, `rig.ts` or one file per beat.
+- Build the story's actual subject: the real pipes, valves, crawlspaces, switches, roofs, vehicles, terrain,
+  rooms or instruments. Build the mechanism that failed, the space it failed in, and the consequence.
 - **Zero static text or number cards.** No headline, subtitle, body copy, telemetry bars, chips or footer.
 
 ### 4.3 Camera — never still, never parked
@@ -150,9 +154,9 @@ plumbing.
 ### 4.6 Manifest, metadata and soundtrack
 
 - Write a `beats.ts` manifest: 8–12 beats, `from`/`to` in frames at 30 fps, total 1500–1740 frames (50–58 s).
-  Each entry needs only `id`, `from`, `to`, `scene` and `camera`. `scene` is a bespoke scene id you define
-  (e.g. `"pipe-run"`, `"crawlspace"`, `"switch-panel"`, `"roof-blast"`), not one of the template's prebuilt
-  four. `contact_sheet.mjs` only reads `id`, `from`, `to`. Do not add on-screen headline/body/label fields.
+  Each entry needs only `id`, `from`, `to`, `scene` and `camera`. `scene` is a key in the single
+  `Story.tsx` switch (e.g. `"pipe-run"`, `"crawlspace"`, `"switch-panel"`, `"roof-blast"`), never a filename.
+  `contact_sheet.mjs` only reads `id`, `from`, `to`. Do not add on-screen headline/body/label fields.
 - Update `src/videos/<slug>/meta.json`: `slug`, `composition` (unique PascalCase id), `title`, `description`,
   `topic`, `created` (today), `beats`.
 - Register the composition in `src/Root.tsx` (import + `<Composition>`), and add the topic to
@@ -213,7 +217,8 @@ python scripts/vision_qa.py out/frame0.jpg out/all_shots_sheet.jpg
 - `sheet_qa.py` must print `PASS` and write `out/sheet_qa.json`.
 - `vision_qa.py` calls Gemini with `GEMINI_API_KEY` and must print `PASS`. It fails with an exact per-shot fix
   for a blocked Frame 0, a buried/underground camera, a floating building, a dead tile, an overlay violation
-  or a story mismatch. Fix every flagged shot and rerun both gates.
+  or a story mismatch. **Run at most 2 vision-QA rounds**: the first check, plus one recheck after fixes. If
+  the second round still fails, stop and report the exact shot and fix instead of looping.
 - `./node_modules/.bin/tsc --noEmit` must be clean.
 - **Overlay check (source inspection):** confirm no beat renders a pill badge, headline, subtitle, body copy,
   telemetry bar, chip, footer or source line. Only captions after the final mux; at most 1–2 brief floating
@@ -230,8 +235,9 @@ test -f out/frame0.jpg && test -f out/all_shots_sheet.jpg
 
 - Do **not** run a video render, do **not** run `git add`, `git commit` or `git push`, and do **not** create
   a release. The workflow does all of that after your work is verified.
-- Do not import or copy `src/videos/dryly-template/` scenes, generic gears or dollhouses. Every scene must be
-  bespoke to this story.
+- Do not import or copy `src/videos/dryly-template/` scenes, generic gears or dollhouses. Every beat must be
+  bespoke to this story, and the episode must stay at four files: `beats.ts`, `world.ts`, `Story.tsx`,
+  `meta.json`. No `scenes/` folder and no per-beat files.
 - Every episode must use a story atmosphere palette, catalog GLBs for real objects, procedural materials, soft
   shadows, ACES tone mapping and no persistent overlay text.
 - Do not add npm or pip dependencies; `@react-three/drei` is already installed for `ModelAsset`.
