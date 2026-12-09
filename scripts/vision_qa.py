@@ -11,8 +11,11 @@ Usage
 
 Environment
   GEMINI_API_KEY   required
-  GEMINI_MODEL     optional, default gemini-2.5-flash
+  GEMINI_MODEL     optional, force one model instead of the free-tier fallback list
   GEMINI_TIMEOUT   optional, default 120 seconds per request
+
+Model fallback order: gemini-3.8-flash, gemini-3.6-flash, gemini-3.5-flash-lite.
+On HTTP 404/429/503 the response body is printed and the next model is tried. Any other HTTP error is fatal.
 
 Exit 0 = both images pass. Exit 1 = blocked/buried/floating/mismatched shot, or the API failed.
 Fix policy: at most MAX_FIX_ROUNDS = 2 QA rounds (initial check + one recheck). On a second failure, stop and
@@ -27,13 +30,14 @@ import json
 import os
 import re
 import sys
-import time
 import urllib.error
 import urllib.request
 from pathlib import Path
 
 API_ROOT = "https://generativelanguage.googleapis.com/v1beta/models"
-DEFAULT_MODEL = os.environ.get("GEMINI_MODEL", "gemini-2.5-flash")
+GEMINI_MODELS = ["gemini-3.8-flash", "gemini-3.6-flash", "gemini-3.5-flash-lite"]
+# Only these statuses mean "this model is unavailable or out of quota" and justify trying the next one.
+FALLBACK_STATUSES = {404, 429, 503}
 DEFAULT_TIMEOUT = int(os.environ.get("GEMINI_TIMEOUT", "120"))
 # The author gets one check and one recheck after fixes. A third round is a hung loop, not more QA.
 MAX_FIX_ROUNDS = 2
@@ -104,6 +108,17 @@ def call_gemini(model: str, key: str, parts: list[dict], timeout: int) -> dict:
         return json.loads(resp.read().decode("utf-8"))
 
 
+def http_error_body(exc: urllib.error.HTTPError) -> str:
+    """Read the Gemini error body so a 404/429/503 is never reported as a blind status code."""
+    try:
+        raw = exc.read()
+    except Exception:  # noqa: BLE001 - the HTTP status still gets reported
+        return ""
+    if isinstance(raw, bytes):
+        return raw.decode("utf-8", errors="replace").strip()
+    return str(raw).strip()
+
+
 def extract_json(text: str) -> dict:
     text = text.strip()
     if text.startswith("```"):
@@ -133,7 +148,8 @@ def main() -> None:
     ap.add_argument("sheet", nargs="?", default="out/all_shots_sheet.jpg")
     ap.add_argument("--script", default="SCRIPT.md", help="script used to judge story mismatch")
     ap.add_argument("--json", default="out/vision_qa.json", help="write the full verdict here")
-    ap.add_argument("--model", default=DEFAULT_MODEL)
+    ap.add_argument("--model", default=os.environ.get("GEMINI_MODEL", ""),
+                    help="force one model instead of the free-tier fallback list")
     ap.add_argument("--timeout", type=int, default=DEFAULT_TIMEOUT)
     args = ap.parse_args()
 
@@ -158,27 +174,44 @@ def main() -> None:
     if script:
         parts.append({"text": "SCRIPT (source of truth for story matching):\n" + script})
 
+    models = [args.model] if args.model else GEMINI_MODELS
+    verdict: dict | None = None
+    used_model = ""
     last_error = ""
-    for attempt in range(1, 4):
+
+    for index, model in enumerate(models):
+        print(f"vision_qa: trying {model}", file=sys.stderr)
         try:
-            response = call_gemini(args.model, key, parts, args.timeout)
+            response = call_gemini(model, key, parts, args.timeout)
             candidates = response.get("candidates") or []
             if not candidates:
-                last_error = f"no candidates: {json.dumps(response)[:500]}"
-                raise RuntimeError(last_error)
+                raise RuntimeError(f"no candidates: {json.dumps(response)[:500]}")
             text = "".join(
                 p.get("text", "") for p in candidates[0].get("content", {}).get("parts", [])
             )
             verdict = extract_json(text)
+            used_model = model
             break
-        except (urllib.error.HTTPError, urllib.error.URLError, TimeoutError, RuntimeError, json.JSONDecodeError) as exc:
-            last_error = f"{type(exc).__name__}: {exc}"
-            print(f"vision_qa: attempt {attempt}/3 failed ({last_error})", file=sys.stderr)
-            if attempt < 3:
-                time.sleep(3 * attempt)
-    else:
+        except urllib.error.HTTPError as exc:
+            body = http_error_body(exc)
+            last_error = f"{model} returned HTTP {exc.code} {exc.reason}"
+            print(f"vision_qa: {last_error}", file=sys.stderr)
+            print("vision_qa: Gemini response body:", file=sys.stderr)
+            print(body or "(empty response body)", file=sys.stderr)
+            if exc.code in FALLBACK_STATUSES and index + 1 < len(models):
+                print(f"vision_qa: falling back to {models[index + 1]}", file=sys.stderr)
+                continue
+            sys.exit(f"FAIL: Gemini vision QA could not run ({last_error}); response body above.")
+        except (urllib.error.URLError, TimeoutError, RuntimeError, json.JSONDecodeError) as exc:
+            last_error = f"{model}: {type(exc).__name__}: {exc}"
+            print(f"vision_qa: {last_error}", file=sys.stderr)
+            sys.exit(f"FAIL: Gemini vision QA could not run ({last_error})")
+
+    if verdict is None:
         sys.exit(f"FAIL: Gemini vision QA could not run ({last_error})")
 
+    print(f"vision_qa: using {used_model}", file=sys.stderr)
+    verdict["model"] = used_model
     verdict["fixRoundCap"] = MAX_FIX_ROUNDS
     out = Path(args.json)
     out.parent.mkdir(parents=True, exist_ok=True)
