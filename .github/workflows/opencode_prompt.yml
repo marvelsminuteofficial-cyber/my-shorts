@@ -10,8 +10,8 @@ on:
         required: true
         type: string
       model:
-        description: "Model"
-        required: true
+        description: "Model (optional)"
+        required: false
         default: "nvidia/z-ai/glm-5.3-flash"
         type: choice
         options:
@@ -54,7 +54,7 @@ jobs:
         env:
           NVIDIA_API_KEY: ${{ secrets.NVIDIA_API_KEY }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
-          MODEL: ${{ inputs.model }}
+          MODEL: ${{ inputs.model || 'nvidia/z-ai/glm-5.3-flash' }}
           PROMPT: ${{ inputs.prompt }}
         run: |
           set -euo pipefail
